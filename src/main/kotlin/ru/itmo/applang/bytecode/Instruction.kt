@@ -81,4 +81,6 @@ sealed class Instruction(val opcode: Opcode) {
     data object ParseInt : Instruction(Opcode.PARSE_INT)
     data object GetTextField : Instruction(Opcode.GET_TEXT_FIELD)
     data object BindAppState : Instruction(Opcode.BIND_APP_STATE)
+    data object NetBroSubscribe : Instruction(Opcode.NETBRO_SUBSCRIBE)
+    data object NetBroPublish : Instruction(Opcode.NETBRO_PUBLISH)
 }

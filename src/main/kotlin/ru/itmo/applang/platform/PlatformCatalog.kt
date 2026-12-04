@@ -51,7 +51,7 @@ object PlatformCatalog {
             PlatformFunction(name, parameters, PlatformAbi.type(entry.string("returnType")), instruction)
         }
         require(functions.map { it.name }.toSet() == PlatformAbi.instructions.keys &&
-            functions.size == PlatformAbi.instructions.size) { "каталог не соответствует набору операций ABI 3.0" }
+            functions.size == PlatformAbi.instructions.size) { "каталог не соответствует набору платформенных операций ABI" }
         return functions
     }
 }

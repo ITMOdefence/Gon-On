@@ -14,7 +14,8 @@ Gon&On — язык программирования с синтаксисом �
 Компилятор Gon&On транслирует программы в байткод стековой машины,
 описанный в [`BYTECODE_SPEC.md`](BYTECODE_SPEC.md): программа без классов — в
 профиль `.albc` 1.0, программа с классами — в профиль 2.0. Платформенные
-вызовы, встроенные типы платформы и события включают профиль 3.0 (раздел 8).
+вызовы, встроенные типы платформы и события включают профиль 3.0.
+Операции и обработчики NetBro выбирают 3.1 (раздел 8).
 
 ## 2. Лексическая структура
 
@@ -496,7 +497,7 @@ p = Point(2);          // ошибка VAL_REASSIGNMENT
 
 ## 8. Платформенные вызовы и события
 
-Компилятор читает сигнатуры 21 функции из `platform-api.json`, включённого
+Компилятор читает сигнатуры 23 функций из `platform-api.json`, включённого
 в дистрибутив. Вызовы записываются как обычные функции:
 
 ```kotlin
@@ -507,11 +508,17 @@ fun main() {
 }
 ```
 
-Каждая операция получает отдельный опкод 3.0, а не обычный CALL или CALL_HOST.
+Каждая операция получает отдельный платформенный опкод.
 Аргументы проверяются по числу/типам и вычисляются справа налево, как у
 пользовательских функций. Даже вызов `formatInt(42)` включает 3.0.
 Упоминание встроенного типа в сигнатуре, поле или переменной тоже требует
 3.0; использование платформы в недостижимом коде учитывается.
+
+`netbroSubscribe(): Status` и `netbroPublish(command: String): Status`
+выбирают профиль 3.1. Публикация передаёт одну JSON-команду в локальную
+тему `netbro.commands`. Результат показывает состояние локальной
+публикации. Ответ сервера приходит отдельно из `netbro.updates`.
+[Контракт NetBro](NETBRO_ABI.md)
 
 Встроены `WindowRef`, `ListenerRef`, `ConnectionRef`, `PhotoRef`, `Location`,
 `Status`, `WindowResult`, `ListenerResult`, `ConnectionResult`, `PhotoResult`,
@@ -543,6 +550,8 @@ fun onButtonClick(state: AppState, buttonId: Int) { }
 fun onConnectionAccepted(state: AppState, listener: ListenerRef, connection: ConnectionRef) { }
 fun onMessageReceived(state: AppState, connection: ConnectionRef, text: String) { }
 fun onConnectionClosed(state: AppState, connection: ConnectionRef, reason: Int) { }
+fun onNetBroUpdate(state: AppState, message: String) { } // 3.1
+fun onNetBroResyncRequired(state: AppState) { } // 3.1
 ```
 
 Как и у остальных функций без результата, в исходнике аннотация возврата
@@ -566,7 +575,7 @@ fun onConnectionClosed(state: AppState, connection: ConnectionRef, reason: Int) 
 опкодов в `BYTECODE_SPEC.md` §3).
 
 - **v2 — классы** — реализовано (раздел 7, профиль `.albc` 2.0).
-- **Платформенная часть компилятора** — реализована (раздел 8, `.albc` 3.0);
+- **Платформенная часть компилятора** — реализована (раздел 8, `.albc` 3.0 и 3.1);
   исполнение, устройства и сервисы реализуются в GVM/PUNos.
 - **Расширения объектной модели**: наследование и виртуальные методы,
   сравнение объектов, `null`/nullable-типы. Каждое требует отдельного

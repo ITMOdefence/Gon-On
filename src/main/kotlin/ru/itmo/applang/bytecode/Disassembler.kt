@@ -131,6 +131,8 @@ object Disassembler {
         Instruction.ParseInt -> "PARSE_INT"
         Instruction.GetTextField -> "GET_TEXT_FIELD"
         Instruction.BindAppState -> "BIND_APP_STATE"
+        Instruction.NetBroSubscribe -> "NETBRO_SUBSCRIBE"
+        Instruction.NetBroPublish -> "NETBRO_PUBLISH"
         is Instruction.AllocObject ->
             "ALLOC_OBJECT ${instruction.classIndex}  ; ${module.classes.getOrNull(instruction.classIndex)?.name ?: "?"}"
         is Instruction.GetField ->

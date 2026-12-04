@@ -12,7 +12,7 @@ class PlatformCatalogTest {
     fun `packaged catalog matches the source catalog`() {
         val source = Files.readString(Path.of("platform-api.json"))
         assertEquals(PlatformCatalog.parse(source), PlatformCatalog.functions)
-        assertEquals(21, PlatformCatalog.functions.size)
+        assertEquals(23, PlatformCatalog.functions.size)
         assertEquals(PlatformCatalog.functions, PlatformCatalog.parse(source.replace("Фото", "\\u0424ото")))
     }
 

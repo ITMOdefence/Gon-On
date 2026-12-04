@@ -78,6 +78,7 @@ class PlatformCompilerTest {
 
         // Assert: номера выписаны независимо от таблицы реализации.
         assertEquals(3, compiled.module.versionMajor)
+        assertEquals(if (code >= 0x66) 1 else 0, compiled.module.versionMinor)
         assertEquals(code, instructions[instructions.lastIndex - 1].opcode.code)
         assertEquals(listOf(Instruction.Return), instructions.takeLast(1))
         assertEquals(compiled.module, BytecodeReader.readFromBytes(compiled.bytes))
@@ -91,18 +92,64 @@ class PlatformCompilerTest {
         // Arrange / Act
         val calls = Examples.compile("platform_calls")
         val app = Examples.compile("platform_app")
+        val netBro = Examples.compile("netbro_protocol")
 
         // Assert
-        val opcodes = (calls.module.functions + app.module.functions).flatMap { it.instructions }.map { it.opcode }.toSet()
+        val opcodes = (calls.module.functions + app.module.functions + netBro.module.functions)
+            .flatMap { it.instructions }.map { it.opcode }.toSet()
         assertTrue(opcodes.containsAll(Opcode.entries.filter { it.sinceVersionMajor == 3 }))
         assertEquals(13, app.module.events.appStateClassIndex)
         assertEquals(listOf(1, 2, 3, 4), app.module.events.handlers.map { it.eventKind })
         assertEquals(listOf(2, 3, 3, 3), app.module.events.handlers.map { app.module.functions[it.functionIndex].paramCount })
         assertEquals(app.module, BytecodeReader.readFromBytes(app.bytes))
+        assertEquals(0, calls.module.versionMinor)
+        assertEquals(0, app.module.versionMinor)
+        assertEquals(1, netBro.module.versionMinor)
+        assertEquals(listOf(5, 6), netBro.module.events.handlers.map { it.eventKind })
+        assertEquals(listOf(2, 1), netBro.module.events.handlers.map { netBro.module.functions[it.functionIndex].paramCount })
+        assertEquals(netBro.module, BytecodeReader.readFromBytes(netBro.bytes))
         assertTrue(Disassembler.disassemble(app.module).contains(".events state=13"))
         assertEquals(listOf("WindowRef", "ListenerRef", "ConnectionRef", "PhotoRef", "Location", "Status",
             "WindowResult", "ListenerResult", "ConnectionResult", "PhotoResult", "LocationResult", "TextResult", "IntResult"),
             calls.module.classes.map { it.name })
+    }
+
+    @Test
+    @DisplayName("Обработчики NetBro выбирают 3.1 и могут сосуществовать с четырьмя событиями 3.0")
+    fun `netbro handlers extend the existing event table`() {
+        val handlers = """
+            fun onNetBroUpdate(state: AppState, message: String) {}
+            fun onNetBroResyncRequired(state: AppState) {}
+        """.trimIndent()
+        val compiled = compilePlatform(Examples.source("platform_app") + "\n" + handlers)
+        assertEquals(1, compiled.module.versionMinor)
+        assertEquals(listOf(1, 2, 3, 4, 5, 6), compiled.module.events.handlers.map { it.eventKind })
+        assertEquals(compiled.module, BytecodeReader.readFromBytes(compiled.bytes))
+    }
+
+    @Test
+    @DisplayName("Публикация передаёт исходный JSON и возвращает Status")
+    fun `netbro publication preserves the command and returns status`() {
+        val compiled = compilePlatform("""
+            fun main() {
+                if (netbroSubscribe().ok) {
+                    println(netbroPublish("{\"type\":\"join\",\"request_id\":\"р1\"}").ok);
+                }
+            }
+        """.trimIndent())
+        val calls = mutableListOf<Pair<Instruction, List<Value>>>()
+        val status = Value.ObjectValue(5, arrayOf(Value.BoolValue(true), Value.IntValue(0), Value.StringValue("")))
+
+        val result = ReferenceInterpreter(compiled.module, platformHost = { instruction, args ->
+            calls += instruction to args
+            status
+        }).run()
+
+        assertEquals(listOf(
+            Instruction.NetBroSubscribe to emptyList(),
+            Instruction.NetBroPublish to listOf(Value.StringValue("""{"type":"join","request_id":"р1"}""")),
+        ), calls)
+        assertEquals("true\n", result.stdout)
     }
 
     @Test
@@ -171,6 +218,8 @@ class PlatformCompilerTest {
             Arguments.of("readText", 0x60, "TextResult"), Arguments.of("writeText", 0x61, "Status"),
             Arguments.of("formatInt", 0x62, "String"), Arguments.of("parseInt", 0x63, "IntResult"),
             Arguments.of("getField", 0x64, "TextResult"),
+            Arguments.of("netbroSubscribe", 0x66, "Status"),
+            Arguments.of("netbroPublish", 0x67, "Status"),
         )
 
         @JvmStatic fun rejections() = listOf(
@@ -187,6 +236,9 @@ class PlatformCompilerTest {
             Arguments.of("class AppState {} fun onButtonClick(state: AppState, id: Int): Int { return 0; } fun main() {}", "INVALID_EVENT_HANDLER"),
             Arguments.of("fun onButtonClick(state: Int, id: Int) {} fun main() {}", "INVALID_APP_STATE"),
             Arguments.of("class AppState { fun onButtonClick(id: Int) {} } fun main() {}", "INVALID_EVENT_HANDLER"),
+            Arguments.of("class AppState {} fun onNetBroUpdate(state: AppState, message: Int) {} fun main() {}", "INVALID_EVENT_HANDLER"),
+            Arguments.of("class AppState {} fun onNetBroResyncRequired(state: AppState, message: String) {} fun main() {}", "INVALID_EVENT_HANDLER"),
+            Arguments.of("fun onNetBroUpdate(state: Int, message: String) {} fun main() {}", "INVALID_APP_STATE"),
             Arguments.of("fun main() { println(capturePhoto()); }", "ARGUMENT_TYPE_MISMATCH"),
             Arguments.of("fun main() { val r = capturePhoto(); val x = r == r; }", "INVALID_OPERAND_TYPE"),
         )

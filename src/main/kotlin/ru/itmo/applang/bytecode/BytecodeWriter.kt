@@ -246,6 +246,8 @@ object BytecodeWriter {
             Instruction.ParseInt,
             Instruction.GetTextField,
             Instruction.BindAppState,
+            Instruction.NetBroSubscribe,
+            Instruction.NetBroPublish,
                 -> Unit
         }
     }

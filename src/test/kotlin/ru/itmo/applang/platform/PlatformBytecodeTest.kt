@@ -139,12 +139,22 @@ class PlatformBytecodeTest {
         val mainIndex = module.entryFunctionIndex
         for (operation in PlatformCatalog.functions) {
             if (operation.parameters.isEmpty()) continue
-            rejected(module.copy(functions = module.functions.toMutableList().also {
+            rejected(module.copy(versionMinor = operation.instruction.opcode.sinceVersionMinor, functions = module.functions.toMutableList().also {
                 it[mainIndex] = it[mainIndex].copy(instructions = listOf(operation.instruction, Instruction.Pop, Instruction.ReturnVoid))
             }), BytecodeIssue.STACK_UNDERFLOW)
         }
         rejected(module.copy(functions = module.functions.toMutableList().also {
             it[mainIndex] = it[mainIndex].copy(instructions = listOf(Instruction.BindAppState, Instruction.ReturnVoid))
         }), BytecodeIssue.EVENT_TABLE)
+    }
+
+    @Test
+    @DisplayName("Байткод 3.0 отвергает инструкции и события NetBro, даже если прочая раскладка корректна")
+    fun `minor version gates netbro instructions and events`() {
+        val calls = compilePlatform("fun main() { netbroSubscribe(); netbroPublish(\"{}\"); }").module
+        val events = compilePlatform("class AppState {} fun main() {} fun onNetBroUpdate(state: AppState, message: String) {}").module
+
+        rejected(calls.copy(versionMinor = 0), BytecodeIssue.OPCODE)
+        rejected(events.copy(versionMinor = 0), BytecodeIssue.EVENT_TABLE)
     }
 }

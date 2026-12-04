@@ -184,6 +184,20 @@
         { "name": "index", "type": "Int" }
       ],
       "returnType": "TextResult"
+    },
+    {
+      "name": "netbroSubscribe",
+      "description": "Подписывается на обновления NetBro через локальный брокер PUNos и возвращает результат подписки.",
+      "group": "netbro",
+      "parameters": [],
+      "returnType": "Status"
+    },
+    {
+      "name": "netbroPublish",
+      "description": "Передаёт одну команду NetBro в виде JSON и возвращает результат локальной публикации.",
+      "group": "netbro",
+      "parameters": [{ "name": "command", "type": "String" }],
+      "returnType": "Status"
     }
   ]
 }

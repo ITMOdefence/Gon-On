@@ -4,7 +4,7 @@ import ru.itmo.applang.ast.*
 import ru.itmo.applang.bytecode.*
 import ru.itmo.applang.diagnostics.SourcePosition
 
-/** Фиксированная часть ABI 3.0; сигнатуры операций читаются из platform-api.json. */
+/** Фиксированная часть ABI платформенных профилей; сигнатуры операций читаются из platform-api.json. */
 object PlatformAbi {
     val instructions: Map<String, Instruction> = linkedMapOf(
         "openWindow" to Instruction.OpenWindow,
@@ -28,6 +28,8 @@ object PlatformAbi {
         "formatInt" to Instruction.FormatInt,
         "parseInt" to Instruction.ParseInt,
         "getField" to Instruction.GetTextField,
+        "netbroSubscribe" to Instruction.NetBroSubscribe,
+        "netbroPublish" to Instruction.NetBroPublish,
     )
 
     data class BuiltinClass(val name: String, val fields: List<Pair<String, Type>> = emptyList())
@@ -48,13 +50,20 @@ object PlatformAbi {
     val classNames = classes.map { it.name }.toSet()
     val reservedFunctions = instructions.keys + "bindAppState"
 
-    data class Event(val kind: Int, val name: String, val arguments: List<Type>)
+    data class Event(
+        val kind: Int,
+        val name: String,
+        val arguments: List<Type>,
+        val sinceVersionMinor: Int = BytecodeModule.VERSION_MINOR,
+    )
     private val state = Type.ClassType("AppState")
     val events = listOf(
         Event(1, "onButtonClick", listOf(state, Type.INT)),
         Event(2, "onConnectionAccepted", listOf(state, Type.ClassType("ListenerRef"), Type.ClassType("ConnectionRef"))),
         Event(3, "onMessageReceived", listOf(state, Type.ClassType("ConnectionRef"), Type.STRING)),
         Event(4, "onConnectionClosed", listOf(state, Type.ClassType("ConnectionRef"), Type.INT)),
+        Event(5, "onNetBroUpdate", listOf(state, Type.STRING), BytecodeModule.NETBRO_VERSION_MINOR),
+        Event(6, "onNetBroResyncRequired", listOf(state), BytecodeModule.NETBRO_VERSION_MINOR),
     )
 
     fun type(name: String): Type = when (name) {

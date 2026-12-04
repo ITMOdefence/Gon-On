@@ -51,8 +51,8 @@ class ConformanceCorpusTest {
     }
 
     @Test
-    @DisplayName("Набор покрывает оба профиля и все категории отказа, которые выдаёт компилятор")
-    fun `corpus covers both profiles and the rejection categories`(@TempDir directory: Path) {
+    @DisplayName("Набор покрывает все профили и категории отказа, которые выдаёт компилятор")
+    fun `corpus covers all profiles and the rejection categories`(@TempDir directory: Path) {
         // Act
         val entries = ConformanceCorpus.write(directory)
         val manifest = Files.readString(directory.resolve("manifest.json"))
@@ -64,6 +64,7 @@ class ConformanceCorpusTest {
         assertTrue(entries.any { it.expectedIssue == null && it.profile == "1.0" })
         assertTrue(entries.any { it.expectedIssue == null && it.profile == "2.0" })
         assertTrue(entries.any { it.expectedIssue == null && it.profile == "3.0" })
+        assertTrue(entries.any { it.expectedIssue == null && it.profile == "3.1" && it.loadOnly })
         assertTrue(manifest.contains("\"execution\": \"load-only\""))
         assertTrue(manifest.contains("\"format\": \"gon-on-albc-conformance/2\""))
         assertEquals(2, entries.count { it.runtimeFault == "UNINITIALIZED" })

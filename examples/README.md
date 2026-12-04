@@ -18,6 +18,9 @@
   в corpus проверяется загрузка (`execution: load-only`), ОС не подменяется.
 - `platform_calls.al` — профиль 3.0, все 21 вызов в функции operations;
   main их не выполняет и возвращает 0. Эталон для проверки набора инструкций.
+- `netbro_protocol.al` — профиль 3.1, подписка, команда входа и обработчики
+  обновления и повторной синхронизации. В corpus проверяется загрузка
+  (`execution: load-only`). Для исполнения нужен адаптер NetBro в GVM.
 
 Каждому `.al`-файлу соответствуют два golden-файла:
 
@@ -46,6 +49,7 @@
 ./gradlew run --args="examples/objects.al -o /tmp/objects.albc --disasm"
 ./gradlew run --args="examples/platform_app.al -o /tmp/platform_app.albc --disasm"
 ./gradlew run --args="examples/platform_calls.al -o /tmp/platform_calls.albc --disasm"
+./gradlew run --args="examples/netbro_protocol.al -o /tmp/netbro_protocol.albc --disasm"
 ```
 
 ## Обновление golden-файлов
@@ -55,7 +59,7 @@
 изменение байткода — то, что и ожидалось):
 
 ```bash
-for name in hello_world factorial_while gcd_demo counter objects platform_app platform_calls; do
+for name in hello_world factorial_while gcd_demo counter objects platform_app platform_calls netbro_protocol; do
   ./gradlew run -q --args="examples/$name.al -o /tmp/$name.albc --disasm" | tail -n +3 > examples/$name.albc.asm
 done
 ```

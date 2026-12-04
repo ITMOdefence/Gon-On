@@ -108,6 +108,10 @@ class BytecodeEmitter {
         }
 
         val functions = layout.map { it.emit() }
+        val eventHandlers = PlatformAbi.events.filter { it.name in topLevelFunctionIndex }
+        val instructionMinor = functions.asSequence().flatMap { it.instructions.asSequence() }
+            .maxOfOrNull { it.opcode.sinceVersionMinor } ?: BytecodeModule.VERSION_MINOR
+        val eventMinor = eventHandlers.maxOfOrNull { it.sinceVersionMinor } ?: BytecodeModule.VERSION_MINOR
 
         // Предел проверяется по фактическому пулу после дедупликации, включая имена.
         val constants = constantPool.build()
@@ -120,15 +124,15 @@ class BytecodeEmitter {
 
         return BytecodeModule(
             versionMajor = if (platformEnabled) BytecodeModule.PLATFORM_VERSION_MAJOR else if (isObjectProfile) BytecodeModule.OBJECT_VERSION_MAJOR else BytecodeModule.PROCEDURAL_VERSION_MAJOR,
-            versionMinor = BytecodeModule.VERSION_MINOR,
+            versionMinor = maxOf(instructionMinor, eventMinor),
             constants = constants,
             functions = functions,
             entryFunctionIndex = entryIndex,
             classes = classes,
             events = if (platformEnabled) EventTable(
                 if (program.resolvedAppStateClassIndex >= 0) program.resolvedAppStateClassIndex else FormatLimits.NO_CLASS_INDEX,
-                PlatformAbi.events.mapNotNull { event ->
-                    topLevelFunctionIndex[event.name]?.let { EventHandlerEntry(event.kind, it) }
+                eventHandlers.map { event ->
+                    EventHandlerEntry(event.kind, topLevelFunctionIndex.getValue(event.name))
                 },
             ) else EventTable(),
         )

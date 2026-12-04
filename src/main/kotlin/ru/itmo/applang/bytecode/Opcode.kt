@@ -6,10 +6,14 @@ package ru.itmo.applang.bytecode
  * или изменении опкода обновляй оба места в одном коммите.
  *
  * Диапазон 0x01-0x3F зарезервирован за v1. Профиль 2.0 добавляет ровно 0x40-0x42, не меняя
- * семантику кодов v1; 3.0 добавляет 0x50–0x65. [sinceVersionMajor] — минимальная мажорная
- * версия формата, в которой опкод допустим.
+ * семантику кодов v1; 3.0 добавляет 0x50–0x65, 3.1 — 0x66–0x67.
  */
-enum class Opcode(val code: Int, val operandBytes: Int = 0, val sinceVersionMajor: Int = 1) {
+enum class Opcode(
+    val code: Int,
+    val operandBytes: Int = 0,
+    val sinceVersionMajor: Int = 1,
+    val sinceVersionMinor: Int = BytecodeModule.VERSION_MINOR,
+) {
     LOAD_CONST(0x01, operandBytes = 2),
     LOAD_LOCAL(0x02, operandBytes = 1),
     STORE_LOCAL(0x03, operandBytes = 1),
@@ -71,7 +75,13 @@ enum class Opcode(val code: Int, val operandBytes: Int = 0, val sinceVersionMajo
     PARSE_INT(0x63, sinceVersionMajor = 3),
     GET_TEXT_FIELD(0x64, sinceVersionMajor = 3),
     BIND_APP_STATE(0x65, sinceVersionMajor = 3),
+
+    NETBRO_SUBSCRIBE(0x66, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.NETBRO_VERSION_MINOR),
+    NETBRO_PUBLISH(0x67, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.NETBRO_VERSION_MINOR),
     ;
+
+    fun isAvailableIn(major: Int, minor: Int): Boolean =
+        major > sinceVersionMajor || (major == sinceVersionMajor && minor >= sinceVersionMinor)
 
     /** Полная длина закодированной инструкции: байт опкода и операнды фиксированной ширины. */
     val byteSize: Int get() = 1 + operandBytes

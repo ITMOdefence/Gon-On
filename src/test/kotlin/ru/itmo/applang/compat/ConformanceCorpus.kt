@@ -82,12 +82,15 @@ object ConformanceCorpus {
     }
 
     private fun platformEntries(): List<CorpusEntry> = listOf(
-        CorpusEntry("valid/platform_calls.albc", "3.0", "все платформенные инструкции; main не вызывает устройства",
+        CorpusEntry("valid/platform_calls.albc", "3.0", "все платформенные инструкции 3.0; main не вызывает устройства",
             Examples.compile("platform_calls").bytes, stdout = "", returnValue = Value.IntValue(0),
             expectationSource = "specification", sourceFile = "examples/platform_calls.al"),
         CorpusEntry("valid/platform_app.albc", "3.0", "окно, AppState и четыре обработчика; требуется платформа",
             Examples.compile("platform_app").bytes, expectationSource = "platform-contract",
             sourceFile = "examples/platform_app.al", loadOnly = true),
+        CorpusEntry("valid/netbro_protocol.albc", "3.1", "вызовы и события NetBro; требуется адаптер GVM",
+            Examples.compile("netbro_protocol").bytes, expectationSource = "platform-contract",
+            sourceFile = "examples/netbro_protocol.al", loadOnly = true),
     )
 
     private fun invalidPlatform(): List<CorpusEntry> {
@@ -105,7 +108,7 @@ object ConformanceCorpus {
             invalid("platform_builtin_set", "3.0", BytecodeIssue.PLATFORM_TYPE, "недостижимая запись Status.ok",
                 main(Instruction.ReturnVoid, Instruction.SetField(5, 0))),
             invalid("platform_event_kind", "3.0", BytecodeIssue.EVENT_TABLE, "неизвестный event_kind",
-                raw(app.copy(events = app.events.copy(handlers = listOf(app.events.handlers[0].copy(eventKind = 5)))))),
+                raw(app.copy(events = app.events.copy(handlers = listOf(app.events.handlers[0].copy(eventKind = 7)))))),
             invalid("platform_event_order", "3.0", BytecodeIssue.EVENT_TABLE, "события в обратном порядке",
                 raw(app.copy(events = app.events.copy(handlers = app.events.handlers.reversed())))),
             invalid("platform_event_duplicate", "3.0", BytecodeIssue.EVENT_TABLE, "повтор обработчика",
@@ -400,7 +403,7 @@ object ConformanceCorpus {
           компилятора. Исходник лежит рядом в `.al`.
         - `execution: "load-only"` — проверяется только загрузка и структура; запуск требует
           платформенных backend. Поля stdout/returnValue отсутствуют, подмены ОС в наборе нет.
-          Старые GVM должны отказаться от профиля 3.0 с VERSION; приёмка этих файлов требует GVM 3.0.
+          Поле profile указывает требуемый профиль загрузчика. Пример NetBro требует 3.1.
         - `expect: "reject"` — файл нарушает контракт. GVM обязана отказать при загрузке;
           `issue` — ожидаемая категория `BytecodeIssue` из документации верификатора GVM.
         - `execution: "run-fault"` — корректный файл принимается загрузчиком, затем

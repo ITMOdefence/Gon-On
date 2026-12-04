@@ -53,7 +53,7 @@ object BytecodeVerifier {
 
     private fun verifyPlatform(module: BytecodeModule, returnModes: List<ReturnMode>) {
         if (!module.isPlatformProfile) {
-            if (module.events != EventTable()) fail(BytecodeIssue.LAYOUT, "EventTable допустима только в 3.0")
+            if (module.events != EventTable()) fail(BytecodeIssue.LAYOUT, "EventTable допустима только в 3.x")
             return
         }
         if (module.classes.size < FormatLimits.PLATFORM_CLASS_COUNT) {
@@ -75,13 +75,18 @@ object BytecodeVerifier {
                 fail(BytecodeIssue.EVENT_TABLE, "app_state_class_idx должен указывать на пользовательский класс AppState")
             }
         }
-        if (events.handlers.size > FormatLimits.MAX_EVENT_HANDLERS) fail(BytecodeIssue.EVENT_TABLE, "слишком много обработчиков")
+        if (events.handlers.size > FormatLimits.maxEventHandlers(module.versionMinor)) {
+            fail(BytecodeIssue.EVENT_TABLE, "слишком много обработчиков")
+        }
         var previousKind = 0
         val functions = mutableSetOf<Int>()
         val methods = module.classes.flatMap { it.methodFunctionIndices }.toSet()
         for (handler in events.handlers) {
             val expected = PlatformAbi.events.firstOrNull { it.kind == handler.eventKind }
                 ?: fail(BytecodeIssue.EVENT_TABLE, "неизвестный event_kind ${handler.eventKind}")
+            if (module.versionMinor < expected.sinceVersionMinor) {
+                fail(BytecodeIssue.EVENT_TABLE, "event_kind ${handler.eventKind} недопустим в профиле ${module.versionMajor}.${module.versionMinor}")
+            }
             val function = module.functions.getOrNull(handler.functionIndex)
                 ?: fail(BytecodeIssue.EVENT_TABLE, "неверный индекс функции обработчика")
             if (handler.eventKind <= previousKind || !functions.add(handler.functionIndex) ||
@@ -258,7 +263,7 @@ object BytecodeVerifier {
         val codeLength = offsets.last()
         function.instructions.forEachIndexed { i, instruction ->
             val where = "${functionContext(index, function)}, +${offsets[i]} ${instruction.opcode}"
-            if (instruction.opcode.sinceVersionMajor > module.versionMajor) {
+            if (!instruction.opcode.isAvailableIn(module.versionMajor, module.versionMinor)) {
                 fail(BytecodeIssue.OPCODE, "$where: опкод недопустим в профиле ${module.versionMajor}.${module.versionMinor}")
             }
             when (instruction) {

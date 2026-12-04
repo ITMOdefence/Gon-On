@@ -11,7 +11,12 @@ package ru.itmo.applang.bytecode
  */
 object FormatLimits {
     const val PLATFORM_CLASS_COUNT = 13
-    const val MAX_EVENT_HANDLERS = 4
+    const val MAX_EVENT_HANDLERS_3_0 = 4
+    const val MAX_EVENT_HANDLERS_3_1 = 6
+
+    fun maxEventHandlers(minor: Int): Int =
+        if (minor >= BytecodeModule.NETBRO_VERSION_MINOR) MAX_EVENT_HANDLERS_3_1 else MAX_EVENT_HANDLERS_3_0
+
     /** Максимум для поля u8: `param_count`, `local_count`, номер локального слота. */
     const val MAX_U8 = 0xFF
 

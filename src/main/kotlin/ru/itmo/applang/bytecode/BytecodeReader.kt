@@ -59,9 +59,9 @@ object BytecodeReader {
         if (entryFunctionIndex >= functionHeaders.size) {
             fail(BytecodeIssue.ENTRY, "entry_function_idx = $entryFunctionIndex вне таблицы из ${functionHeaders.size} функций")
         }
-        // ClassTable есть в 2.0/3.0; в 3.0 перед code_size добавлена EventTable.
+        // ClassTable есть начиная с 2.0; в 3.x перед code_size находится EventTable.
         val classes = if (versionMajor >= BytecodeModule.OBJECT_VERSION_MAJOR) readClassTable(input, constants) else emptyList()
-        val events = if (versionMajor == BytecodeModule.PLATFORM_VERSION_MAJOR) readEventTable(input) else EventTable()
+        val events = if (versionMajor == BytecodeModule.PLATFORM_VERSION_MAJOR) readEventTable(input, versionMinor) else EventTable()
 
         val codeSize = input.u32("code_size")
         if (codeSize > FormatLimits.MAX_CODE_BYTES) {
@@ -84,17 +84,18 @@ object BytecodeReader {
                 nameConstIndex = header.nameConstIndex,
                 paramCount = header.paramCount,
                 localCount = header.localCount,
-                instructions = decodeInstructions(codeBytes, header, index, name.value, versionMajor),
+                instructions = decodeInstructions(codeBytes, header, index, name.value, versionMajor, versionMinor),
             )
         }
         return BytecodeModule(versionMajor, versionMinor, constants, functions, entryFunctionIndex, classes, events)
     }
 
-    private fun readEventTable(input: Cursor): EventTable {
+    private fun readEventTable(input: Cursor, versionMinor: Int): EventTable {
         val stateIndex = input.u16("app_state_class_idx")
         val count = input.u16("handler_count")
-        if (count > FormatLimits.MAX_EVENT_HANDLERS) {
-            fail(BytecodeIssue.EVENT_TABLE, "handler_count = $count, максимум ${FormatLimits.MAX_EVENT_HANDLERS}")
+        val limit = FormatLimits.maxEventHandlers(versionMinor)
+        if (count > limit) {
+            fail(BytecodeIssue.EVENT_TABLE, "handler_count = $count, максимум $limit")
         }
         return EventTable(stateIndex, List(count) {
             EventHandlerEntry(input.u8("event_kind"), input.u16("function_idx обработчика"))
@@ -225,6 +226,7 @@ object BytecodeReader {
         index: Int,
         name: String,
         versionMajor: Int,
+        versionMinor: Int,
     ): List<Instruction> {
         val start = header.codeOffset.toInt()
         val end = start + header.codeLength.toInt()
@@ -236,8 +238,8 @@ object BytecodeReader {
             val opcodeByte = input.u8(where)
             val opcode = Opcode.fromCodeOrNull(opcodeByte)
                 ?: fail(BytecodeIssue.OPCODE, "$where: неизвестный опкод 0x${opcodeByte.toString(16).padStart(2, '0')}")
-            if (opcode.sinceVersionMajor > versionMajor) {
-                fail(BytecodeIssue.OPCODE, "$where: опкод $opcode недопустим в профиле $versionMajor.0")
+            if (!opcode.isAvailableIn(versionMajor, versionMinor)) {
+                fail(BytecodeIssue.OPCODE, "$where: опкод $opcode недопустим в профиле $versionMajor.$versionMinor")
             }
             if (input.remaining < opcode.operandBytes) {
                 fail(BytecodeIssue.OPERAND, "$where: операнд $opcode обрезан концом функции")
@@ -293,6 +295,8 @@ object BytecodeReader {
                 Opcode.PARSE_INT -> Instruction.ParseInt
                 Opcode.GET_TEXT_FIELD -> Instruction.GetTextField
                 Opcode.BIND_APP_STATE -> Instruction.BindAppState
+                Opcode.NETBRO_SUBSCRIBE -> Instruction.NetBroSubscribe
+                Opcode.NETBRO_PUBLISH -> Instruction.NetBroPublish
             }
         }
         return result

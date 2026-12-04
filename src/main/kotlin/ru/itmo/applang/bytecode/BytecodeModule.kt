@@ -103,19 +103,20 @@ data class BytecodeModule(
 
         const val PLATFORM_VERSION_MAJOR = 3
 
-        /** Единственная поддерживаемая minor-версия трёх профилей. */
         const val VERSION_MINOR = 0
+        const val NETBRO_VERSION_MINOR = 1
 
         /** Поддерживаемые пары (major, minor); всё остальное отклоняется. */
         val SUPPORTED_VERSIONS = setOf(
             PROCEDURAL_VERSION_MAJOR to VERSION_MINOR,
             OBJECT_VERSION_MAJOR to VERSION_MINOR,
             PLATFORM_VERSION_MAJOR to VERSION_MINOR,
+            PLATFORM_VERSION_MAJOR to NETBRO_VERSION_MINOR,
         )
     }
 }
 
-/** Таблица существует в файле только в профиле 3.0. */
+/** Таблица существует в файлах платформенных профилей 3.x. */
 data class EventTable(
     val appStateClassIndex: Int = FormatLimits.NO_CLASS_INDEX,
     val handlers: List<EventHandlerEntry> = emptyList(),
