@@ -1,5 +1,6 @@
 package ru.itmo.applang.compat
 
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -65,6 +66,18 @@ class ConformanceCorpusTest {
         assertTrue(entries.any { it.expectedIssue == null && it.profile == "2.0" })
         assertTrue(entries.any { it.expectedIssue == null && it.profile == "3.0" })
         assertTrue(entries.any { it.expectedIssue == null && it.profile == "3.1" && it.loadOnly })
+        for (name in listOf("deathboobs_write", "deathboobs_read")) {
+            val path = "valid/$name.albc"
+            val entry = entries.single { it.path == path }
+            assertEquals("3.2", entry.profile, path)
+            assertTrue(entry.expectedIssue == null && entry.loadOnly, path)
+            val line = manifest.lineSequence().single { it.contains("\"path\": \"$path\"") }
+            assertTrue(line.contains("\"profile\": \"3.2\""), path)
+            assertTrue(line.contains("\"execution\": \"load-only\""), path)
+            val golden = Files.readString(Examples.projectRoot().resolve("examples/$name.albc.hex"))
+            assertArrayEquals(parseHexDump(golden), Files.readAllBytes(directory.resolve(path)), path)
+            assertEquals(Examples.source(name), Files.readString(directory.resolve("valid/$name.al")))
+        }
         assertTrue(manifest.contains("\"execution\": \"load-only\""))
         assertTrue(manifest.contains("\"format\": \"gon-on-albc-conformance/2\""))
         assertEquals(2, entries.count { it.runtimeFault == "UNINITIALIZED" })
