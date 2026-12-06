@@ -198,6 +198,65 @@
       "group": "netbro",
       "parameters": [{ "name": "command", "type": "String" }],
       "returnType": "Status"
+    },
+    {
+      "name": "dbStartSession",
+      "description": "Создаёт сессию DeathBoobs с указанным временем начала и возвращает её десятичный ID после записи.",
+      "group": "database",
+      "parameters": [{ "name": "startedAt", "type": "String" }],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetSession",
+      "description": "Читает сессию DeathBoobs по ID и возвращает её поля через табуляцию.",
+      "group": "database",
+      "parameters": [{ "name": "sessionId", "type": "String" }],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbFinishSession",
+      "description": "Завершает сессию DeathBoobs по ID с указанным временем окончания.",
+      "group": "database",
+      "parameters": [
+        { "name": "sessionId", "type": "String" },
+        { "name": "finishedAt", "type": "String" }
+      ],
+      "returnType": "Status"
+    },
+    {
+      "name": "dbSaveDetection",
+      "description": "Записывает одну строку обнаружения DeathBoobs и возвращает десятичный ID записи.",
+      "group": "database",
+      "parameters": [{ "name": "record", "type": "String" }],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetDetection",
+      "description": "Читает обнаружение DeathBoobs по ID и возвращает его поля через табуляцию.",
+      "group": "database",
+      "parameters": [{ "name": "detectionId", "type": "String" }],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbSessionHistory",
+      "description": "Возвращает до 32 обнаружений одной сессии и курсор продолжения в первой строке.",
+      "group": "database",
+      "parameters": [
+        { "name": "sessionId", "type": "String" },
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbDetectionsBetween",
+      "description": "Возвращает до 32 обнаружений за включительный интервал времени и курсор продолжения в первой строке.",
+      "group": "database",
+      "parameters": [
+        { "name": "from", "type": "String" },
+        { "name": "to", "type": "String" },
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
     }
   ]
 }

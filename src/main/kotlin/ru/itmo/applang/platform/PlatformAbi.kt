@@ -30,6 +30,13 @@ object PlatformAbi {
         "getField" to Instruction.GetTextField,
         "netbroSubscribe" to Instruction.NetBroSubscribe,
         "netbroPublish" to Instruction.NetBroPublish,
+        "dbStartSession" to Instruction.DbStartSession,
+        "dbGetSession" to Instruction.DbGetSession,
+        "dbFinishSession" to Instruction.DbFinishSession,
+        "dbSaveDetection" to Instruction.DbSaveDetection,
+        "dbGetDetection" to Instruction.DbGetDetection,
+        "dbSessionHistory" to Instruction.DbSessionHistory,
+        "dbDetectionsBetween" to Instruction.DbDetectionsBetween,
     )
 
     data class BuiltinClass(val name: String, val fields: List<Pair<String, Type>> = emptyList())

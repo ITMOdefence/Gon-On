@@ -91,6 +91,12 @@ object ConformanceCorpus {
         CorpusEntry("valid/netbro_protocol.albc", "3.1", "вызовы и события NetBro; требуется адаптер GVM",
             Examples.compile("netbro_protocol").bytes, expectationSource = "platform-contract",
             sourceFile = "examples/netbro_protocol.al", loadOnly = true),
+        CorpusEntry("valid/deathboobs_write.albc", "3.2", "запись сессии и обнаружений DeathBoobs",
+            Examples.compile("deathboobs_write").bytes, expectationSource = "platform-contract",
+            sourceFile = "examples/deathboobs_write.al", loadOnly = true),
+        CorpusEntry("valid/deathboobs_read.albc", "3.2", "чтение сохранённой сессии и постраничный обход истории DeathBoobs",
+            Examples.compile("deathboobs_read").bytes, expectationSource = "platform-contract",
+            sourceFile = "examples/deathboobs_read.al", loadOnly = true),
     )
 
     private fun invalidPlatform(): List<CorpusEntry> {
@@ -403,7 +409,9 @@ object ConformanceCorpus {
           компилятора. Исходник лежит рядом в `.al`.
         - `execution: "load-only"` — проверяется только загрузка и структура; запуск требует
           платформенных backend. Поля stdout/returnValue отсутствуют, подмены ОС в наборе нет.
-          Поле profile указывает требуемый профиль загрузчика. Пример NetBro требует 3.1.
+          Поле profile указывает требуемый профиль загрузчика. Пример NetBro требует 3.1,
+          примеры DeathBoobs — 3.2. Пример чтения DeathBoobs использует данные, созданные
+          примером записи при запуске с тем же каталогом данных и app-id.
         - `expect: "reject"` — файл нарушает контракт. GVM обязана отказать при загрузке;
           `issue` — ожидаемая категория `BytecodeIssue` из документации верификатора GVM.
         - `execution: "run-fault"` — корректный файл принимается загрузчиком, затем

@@ -6,7 +6,7 @@ package ru.itmo.applang.bytecode
  * или изменении опкода обновляй оба места в одном коммите.
  *
  * Диапазон 0x01-0x3F зарезервирован за v1. Профиль 2.0 добавляет ровно 0x40-0x42, не меняя
- * семантику кодов v1; 3.0 добавляет 0x50–0x65, 3.1 — 0x66–0x67.
+ * семантику кодов v1; 3.0 добавляет 0x50–0x65, 3.1 — 0x66–0x67, 3.2 — 0x68–0x6E.
  */
 enum class Opcode(
     val code: Int,
@@ -78,6 +78,14 @@ enum class Opcode(
 
     NETBRO_SUBSCRIBE(0x66, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.NETBRO_VERSION_MINOR),
     NETBRO_PUBLISH(0x67, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.NETBRO_VERSION_MINOR),
+
+    DB_START_SESSION(0x68, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_GET_SESSION(0x69, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_FINISH_SESSION(0x6A, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_SAVE_DETECTION(0x6B, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_GET_DETECTION(0x6C, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_SESSION_HISTORY(0x6D, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_DETECTIONS_BETWEEN(0x6E, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
     ;
 
     fun isAvailableIn(major: Int, minor: Int): Boolean =

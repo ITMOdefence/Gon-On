@@ -21,6 +21,10 @@
 - `netbro_protocol.al` — профиль 3.1, подписка, команда входа и обработчики
   обновления и повторной синхронизации. В corpus проверяется загрузка
   (`execution: load-only`). Для исполнения нужен адаптер NetBro в GVM.
+- `deathboobs_write.al` — профиль 3.2, создание и завершение сессии,
+  запись 33 обнаружений. Сохраняет ID сессии и первого обнаружения для чтения.
+- `deathboobs_read.al` — профиль 3.2, чтение этих записей и вывод истории
+  двумя порциями через `getField` и курсор. [Формат данных DeathBoobs](../docs/DEATHBOOBS_ABI.md)
 
 Каждому `.al`-файлу соответствуют два golden-файла:
 
@@ -52,6 +56,47 @@
 ./gradlew run --args="examples/netbro_protocol.al -o /tmp/netbro_protocol.albc --disasm"
 ```
 
+## DeathBoobs на GVM
+
+Из корня Go-n-on скомпилируйте обе программы. Для запуска понадобится
+собранная GVM с поддержкой 3.2 и рабочий каталог на ext4. Обе программы
+запускаются с одним `--app-id` и одним каталогом данных.
+
+```bash
+(
+  set -e
+  ./gradlew run --args="examples/deathboobs_write.al -o build/deathboobs_write.albc"
+  ./gradlew run --args="examples/deathboobs_read.al -o build/deathboobs_read.albc"
+
+  gvm=../GVM/build/gon-on-vm
+  data_root=$(mktemp -d "$PWD/build/deathboobs-demo.XXXXXX")
+  output="$data_root/stdout"
+  mkfifo "$output"
+  exec 3<>"$output"
+  cat "$output" 3>&- &
+  reader=$!
+  "$gvm" --app-id deathboobs-demo --data-root "$data_root" --stdout-path "$output" build/deathboobs_write.albc 3>&-
+  "$gvm" --app-id deathboobs-demo --data-root "$data_root" --stdout-path "$output" build/deathboobs_read.albc 3>&-
+  exec 3>&-
+  wait "$reader"
+)
+```
+
+При запуске на свежей базе программа записи выведет `sessionId=1` и
+`firstDetectionId=1`. Программа чтения выведет завершённую сессию, первое
+обнаружение и две порции истории. Строка `page 1 next=1700000000001:32`
+показывает курсор второй порции, а `page 2 next=` завершает обход.
+
+Чтобы автоматически проверить оба примера, укажите путь к GVM в `GVM_BINARY`.
+Тест компилирует `.al`, проверяет чтение после перезапуска, все 33 записи на
+границе двух порций и пустую базу у другого `app-id`. Временные данные находятся
+в `build/`, поэтому этот каталог должен быть на ext4.
+
+```bash
+GVM_BINARY=../GVM/build/gon-on-vm ./gradlew test \
+  --tests 'ru.itmo.applang.e2e.DeathboobsGvmTest' --rerun-tasks
+```
+
 ## Обновление golden-файлов
 
 Если сознательно меняется codegen или формат дизассемблера, golden-файлы
@@ -59,7 +104,8 @@
 изменение байткода — то, что и ожидалось):
 
 ```bash
-for name in hello_world factorial_while gcd_demo counter objects platform_app platform_calls netbro_protocol; do
+for name in hello_world factorial_while gcd_demo counter objects platform_app platform_calls netbro_protocol \
+  deathboobs_write deathboobs_read; do
   ./gradlew run -q --args="examples/$name.al -o /tmp/$name.albc --disasm" | tail -n +3 > examples/$name.albc.asm
 done
 ```

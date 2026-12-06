@@ -157,4 +157,17 @@ class PlatformBytecodeTest {
         rejected(calls.copy(versionMinor = 0), BytecodeIssue.OPCODE)
         rejected(events.copy(versionMinor = 0), BytecodeIssue.EVENT_TABLE)
     }
+
+    @Test
+    @DisplayName("Байткод 3.0 и 3.1 отвергает каждую инструкцию DeathBoobs")
+    fun `minor version gates deathboobs instructions`() {
+        val operations = PlatformCatalog.functions.filter { it.instruction.opcode.code in 0x68..0x6E }
+        assertEquals(7, operations.size)
+        for (operation in operations) {
+            val arguments = operation.parameters.joinToString { "\"1\"" }
+            val module = compilePlatform("fun main() { ${operation.name}($arguments); }").module
+            rejected(module.copy(versionMinor = 0), BytecodeIssue.OPCODE)
+            rejected(module.copy(versionMinor = 1), BytecodeIssue.OPCODE)
+        }
+    }
 }
