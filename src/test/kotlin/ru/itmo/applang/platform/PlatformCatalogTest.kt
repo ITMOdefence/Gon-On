@@ -3,6 +3,7 @@ package ru.itmo.applang.platform
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import ru.itmo.applang.ast.Type
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -12,8 +13,25 @@ class PlatformCatalogTest {
     fun `packaged catalog matches the source catalog`() {
         val source = Files.readString(Path.of("platform-api.json"))
         assertEquals(PlatformCatalog.parse(source), PlatformCatalog.functions)
-        assertEquals(23, PlatformCatalog.functions.size)
+        assertEquals(30, PlatformCatalog.functions.size)
         assertEquals(PlatformCatalog.functions, PlatformCatalog.parse(source.replace("Фото", "\\u0424ото")))
+    }
+
+    @Test
+    @DisplayName("Сигнатуры DeathBoobs совпадают с порядком строковых аргументов GVM")
+    fun `deathboobs argument signatures match GVM`() {
+        val parameters = mapOf(
+            "dbStartSession" to listOf("startedAt"),
+            "dbGetSession" to listOf("sessionId"),
+            "dbFinishSession" to listOf("sessionId", "finishedAt"),
+            "dbSaveDetection" to listOf("record"),
+            "dbGetDetection" to listOf("detectionId"),
+            "dbSessionHistory" to listOf("sessionId", "cursor"),
+            "dbDetectionsBetween" to listOf("from", "to", "cursor"),
+        )
+        for ((name, argumentNames) in parameters) {
+            assertEquals(argumentNames.map { PlatformParameter(it, Type.STRING) }, PlatformCatalog.find(name)?.parameters, name)
+        }
     }
 
     @Test

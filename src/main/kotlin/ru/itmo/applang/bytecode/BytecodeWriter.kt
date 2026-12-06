@@ -248,6 +248,13 @@ object BytecodeWriter {
             Instruction.BindAppState,
             Instruction.NetBroSubscribe,
             Instruction.NetBroPublish,
+            Instruction.DbStartSession,
+            Instruction.DbGetSession,
+            Instruction.DbFinishSession,
+            Instruction.DbSaveDetection,
+            Instruction.DbGetDetection,
+            Instruction.DbSessionHistory,
+            Instruction.DbDetectionsBetween,
                 -> Unit
         }
     }

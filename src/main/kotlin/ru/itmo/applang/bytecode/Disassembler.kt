@@ -133,6 +133,13 @@ object Disassembler {
         Instruction.BindAppState -> "BIND_APP_STATE"
         Instruction.NetBroSubscribe -> "NETBRO_SUBSCRIBE"
         Instruction.NetBroPublish -> "NETBRO_PUBLISH"
+        Instruction.DbStartSession,
+        Instruction.DbGetSession,
+        Instruction.DbFinishSession,
+        Instruction.DbSaveDetection,
+        Instruction.DbGetDetection,
+        Instruction.DbSessionHistory,
+        Instruction.DbDetectionsBetween -> instruction.opcode.name
         is Instruction.AllocObject ->
             "ALLOC_OBJECT ${instruction.classIndex}  ; ${module.classes.getOrNull(instruction.classIndex)?.name ?: "?"}"
         is Instruction.GetField ->

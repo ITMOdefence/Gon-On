@@ -78,7 +78,12 @@ class PlatformCompilerTest {
 
         // Assert: номера выписаны независимо от таблицы реализации.
         assertEquals(3, compiled.module.versionMajor)
-        assertEquals(if (code >= 0x66) 1 else 0, compiled.module.versionMinor)
+        val expectedMinor = when (code) {
+            in 0x68..0x6E -> 2
+            in 0x66..0x67 -> 1
+            else -> 0
+        }
+        assertEquals(expectedMinor, compiled.module.versionMinor)
         assertEquals(code, instructions[instructions.lastIndex - 1].opcode.code)
         assertEquals(listOf(Instruction.Return), instructions.takeLast(1))
         assertEquals(compiled.module, BytecodeReader.readFromBytes(compiled.bytes))
@@ -93,9 +98,20 @@ class PlatformCompilerTest {
         val calls = Examples.compile("platform_calls")
         val app = Examples.compile("platform_app")
         val netBro = Examples.compile("netbro_protocol")
+        val database = compilePlatform("""
+            fun main() {
+                dbStartSession("0");
+                dbGetSession("1");
+                dbFinishSession("1", "30");
+                dbSaveDetection("1\t10\t\t-7\t8\t9000\t12\t8765\t00ff");
+                dbGetDetection("1");
+                dbSessionHistory("1", "");
+                dbDetectionsBetween("0", "18446744073709551615", "");
+            }
+        """.trimIndent())
 
         // Assert
-        val opcodes = (calls.module.functions + app.module.functions + netBro.module.functions)
+        val opcodes = (calls.module.functions + app.module.functions + netBro.module.functions + database.module.functions)
             .flatMap { it.instructions }.map { it.opcode }.toSet()
         assertTrue(opcodes.containsAll(Opcode.entries.filter { it.sinceVersionMajor == 3 }))
         assertEquals(13, app.module.events.appStateClassIndex)
@@ -105,6 +121,9 @@ class PlatformCompilerTest {
         assertEquals(0, calls.module.versionMinor)
         assertEquals(0, app.module.versionMinor)
         assertEquals(1, netBro.module.versionMinor)
+        assertEquals(2, database.module.versionMinor)
+        assertEquals(database.module, BytecodeReader.readFromBytes(database.bytes))
+        assertTrue(Disassembler.disassemble(database.module).contains("DB_DETECTIONS_BETWEEN"))
         assertEquals(listOf(5, 6), netBro.module.events.handlers.map { it.eventKind })
         assertEquals(listOf(2, 1), netBro.module.events.handlers.map { netBro.module.functions[it.functionIndex].paramCount })
         assertEquals(netBro.module, BytecodeReader.readFromBytes(netBro.bytes))
@@ -121,10 +140,15 @@ class PlatformCompilerTest {
             fun onNetBroUpdate(state: AppState, message: String) {}
             fun onNetBroResyncRequired(state: AppState) {}
         """.trimIndent()
-        val compiled = compilePlatform(Examples.source("platform_app") + "\n" + handlers)
+        val source = Examples.source("platform_app") + "\n" + handlers
+        val compiled = compilePlatform(source)
         assertEquals(1, compiled.module.versionMinor)
         assertEquals(listOf(1, 2, 3, 4, 5, 6), compiled.module.events.handlers.map { it.eventKind })
         assertEquals(compiled.module, BytecodeReader.readFromBytes(compiled.bytes))
+        val mixed = compilePlatform(source + "\nfun startSession() { dbStartSession(\"0\"); }")
+        assertEquals(2, mixed.module.versionMinor)
+        assertEquals(compiled.module.events.handlers.map { it.eventKind }, mixed.module.events.handlers.map { it.eventKind })
+        assertEquals(mixed.module, BytecodeReader.readFromBytes(mixed.bytes))
     }
 
     @Test
@@ -197,8 +221,10 @@ class PlatformCompilerTest {
     @Test
     @DisplayName("Обычные программы сохраняют прежние профили, включая пользовательские имена классов")
     fun `old profiles and nonplatform user types remain supported`() {
-        assertEquals(1, compilePlatform("fun main() {}").module.versionMajor)
-        assertEquals(2, compilePlatform("class WindowRef {} fun main() { WindowRef(); }").module.versionMajor)
+        val procedural = compilePlatform("fun main() {}").module
+        val objects = compilePlatform("class WindowRef {} fun main() { WindowRef(); }").module
+        assertEquals(1 to 0, procedural.versionMajor to procedural.versionMinor)
+        assertEquals(2 to 0, objects.versionMajor to objects.versionMinor)
         assertEquals(185, Examples.compile("counter").bytes.size)
         assertEquals(3, compilePlatform("fun helper(result: IntResult): Int { return result.value; } fun main() {}").module.versionMajor)
     }
@@ -220,6 +246,13 @@ class PlatformCompilerTest {
             Arguments.of("getField", 0x64, "TextResult"),
             Arguments.of("netbroSubscribe", 0x66, "Status"),
             Arguments.of("netbroPublish", 0x67, "Status"),
+            Arguments.of("dbStartSession", 0x68, "TextResult"),
+            Arguments.of("dbGetSession", 0x69, "TextResult"),
+            Arguments.of("dbFinishSession", 0x6A, "Status"),
+            Arguments.of("dbSaveDetection", 0x6B, "TextResult"),
+            Arguments.of("dbGetDetection", 0x6C, "TextResult"),
+            Arguments.of("dbSessionHistory", 0x6D, "TextResult"),
+            Arguments.of("dbDetectionsBetween", 0x6E, "TextResult"),
         )
 
         @JvmStatic fun rejections() = listOf(

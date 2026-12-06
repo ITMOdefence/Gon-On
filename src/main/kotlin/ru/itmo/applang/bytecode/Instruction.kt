@@ -83,4 +83,12 @@ sealed class Instruction(val opcode: Opcode) {
     data object BindAppState : Instruction(Opcode.BIND_APP_STATE)
     data object NetBroSubscribe : Instruction(Opcode.NETBRO_SUBSCRIBE)
     data object NetBroPublish : Instruction(Opcode.NETBRO_PUBLISH)
+
+    data object DbStartSession : Instruction(Opcode.DB_START_SESSION)
+    data object DbGetSession : Instruction(Opcode.DB_GET_SESSION)
+    data object DbFinishSession : Instruction(Opcode.DB_FINISH_SESSION)
+    data object DbSaveDetection : Instruction(Opcode.DB_SAVE_DETECTION)
+    data object DbGetDetection : Instruction(Opcode.DB_GET_DETECTION)
+    data object DbSessionHistory : Instruction(Opcode.DB_SESSION_HISTORY)
+    data object DbDetectionsBetween : Instruction(Opcode.DB_DETECTIONS_BETWEEN)
 }

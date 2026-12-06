@@ -297,6 +297,13 @@ object BytecodeReader {
                 Opcode.BIND_APP_STATE -> Instruction.BindAppState
                 Opcode.NETBRO_SUBSCRIBE -> Instruction.NetBroSubscribe
                 Opcode.NETBRO_PUBLISH -> Instruction.NetBroPublish
+                Opcode.DB_START_SESSION -> Instruction.DbStartSession
+                Opcode.DB_GET_SESSION -> Instruction.DbGetSession
+                Opcode.DB_FINISH_SESSION -> Instruction.DbFinishSession
+                Opcode.DB_SAVE_DETECTION -> Instruction.DbSaveDetection
+                Opcode.DB_GET_DETECTION -> Instruction.DbGetDetection
+                Opcode.DB_SESSION_HISTORY -> Instruction.DbSessionHistory
+                Opcode.DB_DETECTIONS_BETWEEN -> Instruction.DbDetectionsBetween
             }
         }
         return result
