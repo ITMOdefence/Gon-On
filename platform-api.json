@@ -257,6 +257,247 @@
         { "name": "cursor", "type": "String" }
       ],
       "returnType": "TextResult"
+    },
+    {
+      "name": "dbRegisterParticipant",
+      "description": "Регистрирует участника или возвращает сохранённое имя при повторе.",
+      "group": "database",
+      "parameters": [
+        { "name": "stableId", "type": "String" },
+        { "name": "displayName", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetParticipant",
+      "description": "Возвращает участника по числовому ID.",
+      "group": "database",
+      "parameters": [
+        { "name": "participantId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbFindParticipant",
+      "description": "Ищет участника по стабильному идентификатору.",
+      "group": "database",
+      "parameters": [
+        { "name": "stableId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbListParticipants",
+      "description": "Читает страницу зарегистрированных участников по возрастанию ID.",
+      "group": "database",
+      "parameters": [
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbCreateGroup",
+      "description": "Создаёт группу, сессию и запись владельца одной операцией.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbUpdateGroup",
+      "description": "Обновляет имя или настройки карты при совпадении версии группы.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbCloseGroup",
+      "description": "Закрывает группу и связанную с ней сессию.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetGroup",
+      "description": "Возвращает группу, её версии и настройки карты.",
+      "group": "database",
+      "parameters": [
+        { "name": "groupId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetMapSettings",
+      "description": "Возвращает версии группы и настройки карты.",
+      "group": "database",
+      "parameters": [
+        { "name": "groupId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbListGroups",
+      "description": "Читает страницу групп по возрастанию ID.",
+      "group": "database",
+      "parameters": [
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbAddGroupMember",
+      "description": "Добавляет зарегистрированного участника от имени владельца.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbLeaveGroup",
+      "description": "Завершает участие в группе.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetGroupMembership",
+      "description": "Возвращает роль и период участия в группе.",
+      "group": "database",
+      "parameters": [
+        { "name": "groupId", "type": "String" },
+        { "name": "participantId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbListGroupMembers",
+      "description": "Читает страницу текущих и бывших участников группы.",
+      "group": "database",
+      "parameters": [
+        { "name": "groupId", "type": "String" },
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbCreateInvitation",
+      "description": "Создаёт приглашение по проверочному значению.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbRevokeInvitation",
+      "description": "Отзывает приглашение владельца группы.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetInvitation",
+      "description": "Возвращает сведения о приглашении по ID.",
+      "group": "database",
+      "parameters": [
+        { "name": "invitationId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbFindInvitation",
+      "description": "Ищет приглашение по проверочному значению.",
+      "group": "database",
+      "parameters": [
+        { "name": "verifier", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbJoinGroupByInvitation",
+      "description": "Оформляет вступление в группу по приглашению.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbSaveGroupDetection",
+      "description": "Атомарно сохраняет обнаружение и точку группы.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetGroupDetection",
+      "description": "Возвращает обнаружение с автором и ссылкой на точку.",
+      "group": "database",
+      "parameters": [
+        { "name": "detectionId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetMapPoint",
+      "description": "Возвращает точку карты по ID.",
+      "group": "database",
+      "parameters": [
+        { "name": "pointId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbListGroupPoints",
+      "description": "Читает страницу точек группы по возрастанию ID.",
+      "group": "database",
+      "parameters": [
+        { "name": "groupId", "type": "String" },
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbReadMapSnapshot",
+      "description": "Читает страницу версионного снимка карты и сообщает об изменении версии.",
+      "group": "database",
+      "parameters": [
+        { "name": "groupId", "type": "String" },
+        { "name": "cursor", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbGetOperationResult",
+      "description": "Возвращает сохранённый результат операции по составному ключу.",
+      "group": "database",
+      "parameters": [
+        { "name": "authorId", "type": "String" },
+        { "name": "groupId", "type": "String" },
+        { "name": "operationId", "type": "String" }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbReplayOperation",
+      "description": "Проверяет тип и отпечаток операции и возвращает сохранённый результат.",
+      "group": "database",
+      "parameters": [
+        { "name": "record", "type": "String" }
+      ],
+      "returnType": "TextResult"
     }
   ]
 }

@@ -106,6 +106,7 @@ data class BytecodeModule(
         const val VERSION_MINOR = 0
         const val NETBRO_VERSION_MINOR = 1
         const val DEATHBOOBS_VERSION_MINOR = 2
+        const val GROUPS_VERSION_MINOR = 3
 
         /** Поддерживаемые пары (major, minor); всё остальное отклоняется. */
         val SUPPORTED_VERSIONS = setOf(
@@ -114,6 +115,7 @@ data class BytecodeModule(
             PLATFORM_VERSION_MAJOR to VERSION_MINOR,
             PLATFORM_VERSION_MAJOR to NETBRO_VERSION_MINOR,
             PLATFORM_VERSION_MAJOR to DEATHBOOBS_VERSION_MINOR,
+            PLATFORM_VERSION_MAJOR to GROUPS_VERSION_MINOR,
         )
     }
 }

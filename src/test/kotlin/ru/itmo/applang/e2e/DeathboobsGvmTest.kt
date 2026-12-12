@@ -63,6 +63,70 @@ class DeathboobsGvmTest {
         }
     }
 
+    @Test
+    fun `group calls persist and replay after reopening the database`() {
+        val gvm = Path.of(System.getenv("GVM_BINARY")).toAbsolutePath().normalize()
+        val root = Files.createTempDirectory(Examples.projectRoot().resolve("build"), "groups-")
+        try {
+            val source = checkNotNull(javaClass.getResource("/deathboobs_groups.al")).readText()
+            val compiled = Compiler.compile(source)
+            check(compiled is CompilationResult.Success) { compiled.diagnostics.joinToString("\n") }
+            assertEquals(3 to 3, compiled.module.versionMajor to compiled.module.versionMinor)
+            val program = Files.write(root.resolve("groups.albc"), compiled.bytes)
+            repeat(2) {
+                val output = runGvm(gvm, root, "groups", program)
+                assertTrue("ERROR" !in output, output)
+                val lines = output.lines()
+                assertEquals("2\tguest\tGuest", lines[1])
+                assertTrue("1\t1\t15\t17" in lines)
+                assertTrue("1\t2\t2\t16\t18" in lines)
+                assertEquals(2, lines.count { it == "1\t1\t8\t2" })
+                assertTrue("1\t2\t7\t1\t0\t1\t1\t20\t\t-7\t8\t9000\t12\t0\t00ff" in lines)
+                assertTrue("1\t1\t1\t-7\t8" in lines)
+                val operations = lines.filter { it.startsWith("9\t") && it.count { ch -> ch == '\t' } == 4 }
+                assertEquals(2, operations.size)
+                assertEquals(operations.first(), operations.last())
+                assertTrue(lines.any { it.startsWith("1\t1\t1\t9\t2\t10\t30\tNew\t") })
+            }
+        } finally {
+            root.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `snapshot continuation restarts after another write`() {
+        val gvm = Path.of(System.getenv("GVM_BINARY")).toAbsolutePath().normalize()
+        val root = Files.createTempDirectory(Examples.projectRoot().resolve("build"), "snapshot-")
+        try {
+            val compiled = Compiler.compile("""
+                fun main() {
+                    val map = "1\t1\t7\t0\t0\t0\t0\t-100\t-100\t100\t100\t1000000\t0";
+                    dbCreateGroup("1\towner\tOwner\tTeam\t10\t" + map);
+                    val row = "\t1\t1\t7\t1\t20\t\t-7\t8\t9000\t12\t0\t";
+                    var i = 1;
+                    while (i <= 33) {
+                        val saved = dbSaveGroupDetection(formatInt(i) + row);
+                        if (!saved.ok) { println(saved.errorCode); return; }
+                        i = i + 1;
+                    }
+                    val first = dbReadMapSnapshot("1", "");
+                    val cursor = getField(first.value, "\t", 0);
+                    println(cursor.value);
+                    val last = dbReadMapSnapshot("1", cursor.value);
+                    println(getField(last.value, "\n", 1).value);
+                    dbSaveGroupDetection("34" + row);
+                    val changed = dbReadMapSnapshot("1", cursor.value);
+                    println(getField(changed.value, "\t", 1).value);
+                }
+            """.trimIndent())
+            check(compiled is CompilationResult.Success) { compiled.diagnostics.joinToString("\n") }
+            val program = Files.write(root.resolve("snapshot.albc"), compiled.bytes)
+            assertEquals("1:34:34:32\n33\t33\t1\t-7\t8\n4\n", runGvm(gvm, root, "snapshot", program))
+        } finally {
+            root.toFile().deleteRecursively()
+        }
+    }
+
     private fun writeProgram(root: Path, name: String, compiled: CompilationResult.Success): Path {
         assertEquals(3 to 2, compiled.module.versionMajor to compiled.module.versionMinor, name)
         return Files.write(root.resolve("$name.albc"), compiled.bytes)
@@ -77,7 +141,7 @@ class DeathboobsGvmTest {
         // Keep both ends open during startup so the reader and GVM can attach in either order.
         FileChannel.open(fifo, READ, WRITE).use { anchor ->
             Files.newInputStream(fifo).use { output ->
-                val captured = FutureTask { output.readAllBytes().decodeToString() }
+                val captured = FutureTask { output.bufferedReader(Charsets.UTF_8).readText() }
                 thread(isDaemon = true, name = "gvm-test-stdout") { captured.run() }
                 try {
                     runProcess(listOf(gvm.toString(), "--app-id", appId, "--data-root", root.toString(),

@@ -304,6 +304,32 @@ object BytecodeReader {
                 Opcode.DB_GET_DETECTION -> Instruction.DbGetDetection
                 Opcode.DB_SESSION_HISTORY -> Instruction.DbSessionHistory
                 Opcode.DB_DETECTIONS_BETWEEN -> Instruction.DbDetectionsBetween
+                Opcode.DB_REGISTER_PARTICIPANT -> Instruction.DbRegisterParticipant
+                Opcode.DB_GET_PARTICIPANT -> Instruction.DbGetParticipant
+                Opcode.DB_FIND_PARTICIPANT -> Instruction.DbFindParticipant
+                Opcode.DB_LIST_PARTICIPANTS -> Instruction.DbListParticipants
+                Opcode.DB_CREATE_GROUP -> Instruction.DbCreateGroup
+                Opcode.DB_UPDATE_GROUP -> Instruction.DbUpdateGroup
+                Opcode.DB_CLOSE_GROUP -> Instruction.DbCloseGroup
+                Opcode.DB_GET_GROUP -> Instruction.DbGetGroup
+                Opcode.DB_GET_MAP_SETTINGS -> Instruction.DbGetMapSettings
+                Opcode.DB_LIST_GROUPS -> Instruction.DbListGroups
+                Opcode.DB_ADD_GROUP_MEMBER -> Instruction.DbAddGroupMember
+                Opcode.DB_LEAVE_GROUP -> Instruction.DbLeaveGroup
+                Opcode.DB_GET_GROUP_MEMBERSHIP -> Instruction.DbGetGroupMembership
+                Opcode.DB_LIST_GROUP_MEMBERS -> Instruction.DbListGroupMembers
+                Opcode.DB_CREATE_INVITATION -> Instruction.DbCreateInvitation
+                Opcode.DB_REVOKE_INVITATION -> Instruction.DbRevokeInvitation
+                Opcode.DB_GET_INVITATION -> Instruction.DbGetInvitation
+                Opcode.DB_FIND_INVITATION -> Instruction.DbFindInvitation
+                Opcode.DB_JOIN_GROUP_BY_INVITATION -> Instruction.DbJoinGroupByInvitation
+                Opcode.DB_SAVE_GROUP_DETECTION -> Instruction.DbSaveGroupDetection
+                Opcode.DB_GET_GROUP_DETECTION -> Instruction.DbGetGroupDetection
+                Opcode.DB_GET_MAP_POINT -> Instruction.DbGetMapPoint
+                Opcode.DB_LIST_GROUP_POINTS -> Instruction.DbListGroupPoints
+                Opcode.DB_READ_MAP_SNAPSHOT -> Instruction.DbReadMapSnapshot
+                Opcode.DB_GET_OPERATION_RESULT -> Instruction.DbGetOperationResult
+                Opcode.DB_REPLAY_OPERATION -> Instruction.DbReplayOperation
             }
         }
         return result

@@ -80,6 +80,7 @@ class PlatformCompilerTest {
         assertEquals(3, compiled.module.versionMajor)
         val expectedMinor = when (code) {
             in 0x68..0x6E -> 2
+            in 0x6F..0x88 -> 3
             in 0x66..0x67 -> 1
             else -> 0
         }
@@ -110,8 +111,17 @@ class PlatformCompilerTest {
             }
         """.trimIndent())
 
+        val groupCalls = PlatformCatalog.functions.filter { it.instruction.opcode.code >= 0x6F }
+            .joinToString("\n") { function ->
+                val args = function.parameters.joinToString { "\"1\"" }
+                "${function.name}($args);"
+            }
+        val groups = compilePlatform("fun main() { $groupCalls }")
+        assertEquals(3, groups.module.versionMinor)
+        assertEquals(groups.module, BytecodeReader.readFromBytes(groups.bytes))
+
         // Assert
-        val opcodes = (calls.module.functions + app.module.functions + netBro.module.functions + database.module.functions)
+        val opcodes = (groups.module.functions + calls.module.functions + app.module.functions + netBro.module.functions + database.module.functions)
             .flatMap { it.instructions }.map { it.opcode }.toSet()
         assertTrue(opcodes.containsAll(Opcode.entries.filter { it.sinceVersionMajor == 3 }))
         assertEquals(13, app.module.events.appStateClassIndex)
@@ -253,6 +263,32 @@ class PlatformCompilerTest {
             Arguments.of("dbGetDetection", 0x6C, "TextResult"),
             Arguments.of("dbSessionHistory", 0x6D, "TextResult"),
             Arguments.of("dbDetectionsBetween", 0x6E, "TextResult"),
+            Arguments.of("dbRegisterParticipant", 0x6F, "TextResult"),
+            Arguments.of("dbGetParticipant", 0x70, "TextResult"),
+            Arguments.of("dbFindParticipant", 0x71, "TextResult"),
+            Arguments.of("dbListParticipants", 0x72, "TextResult"),
+            Arguments.of("dbCreateGroup", 0x73, "TextResult"),
+            Arguments.of("dbUpdateGroup", 0x74, "TextResult"),
+            Arguments.of("dbCloseGroup", 0x75, "TextResult"),
+            Arguments.of("dbGetGroup", 0x76, "TextResult"),
+            Arguments.of("dbGetMapSettings", 0x77, "TextResult"),
+            Arguments.of("dbListGroups", 0x78, "TextResult"),
+            Arguments.of("dbAddGroupMember", 0x79, "TextResult"),
+            Arguments.of("dbLeaveGroup", 0x7A, "TextResult"),
+            Arguments.of("dbGetGroupMembership", 0x7B, "TextResult"),
+            Arguments.of("dbListGroupMembers", 0x7C, "TextResult"),
+            Arguments.of("dbCreateInvitation", 0x7D, "TextResult"),
+            Arguments.of("dbRevokeInvitation", 0x7E, "TextResult"),
+            Arguments.of("dbGetInvitation", 0x7F, "TextResult"),
+            Arguments.of("dbFindInvitation", 0x80, "TextResult"),
+            Arguments.of("dbJoinGroupByInvitation", 0x81, "TextResult"),
+            Arguments.of("dbSaveGroupDetection", 0x82, "TextResult"),
+            Arguments.of("dbGetGroupDetection", 0x83, "TextResult"),
+            Arguments.of("dbGetMapPoint", 0x84, "TextResult"),
+            Arguments.of("dbListGroupPoints", 0x85, "TextResult"),
+            Arguments.of("dbReadMapSnapshot", 0x86, "TextResult"),
+            Arguments.of("dbGetOperationResult", 0x87, "TextResult"),
+            Arguments.of("dbReplayOperation", 0x88, "TextResult"),
         )
 
         @JvmStatic fun rejections() = listOf(
