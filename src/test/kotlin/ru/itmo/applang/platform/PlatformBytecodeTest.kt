@@ -161,13 +161,14 @@ class PlatformBytecodeTest {
     @Test
     @DisplayName("Байткод 3.0 и 3.1 отвергает каждую инструкцию DeathBoobs")
     fun `minor version gates deathboobs instructions`() {
-        val operations = PlatformCatalog.functions.filter { it.instruction.opcode.code in 0x68..0x6E }
-        assertEquals(7, operations.size)
+        val operations = PlatformCatalog.functions.filter { it.instruction.opcode.code in 0x68..0x88 }
+        assertEquals(33, operations.size)
         for (operation in operations) {
             val arguments = operation.parameters.joinToString { "\"1\"" }
             val module = compilePlatform("fun main() { ${operation.name}($arguments); }").module
             rejected(module.copy(versionMinor = 0), BytecodeIssue.OPCODE)
             rejected(module.copy(versionMinor = 1), BytecodeIssue.OPCODE)
+            if (operation.instruction.opcode.code >= 0x6F) rejected(module.copy(versionMinor = 2), BytecodeIssue.OPCODE)
         }
     }
 }

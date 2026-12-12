@@ -13,7 +13,7 @@ class PlatformCatalogTest {
     fun `packaged catalog matches the source catalog`() {
         val source = Files.readString(Path.of("platform-api.json"))
         assertEquals(PlatformCatalog.parse(source), PlatformCatalog.functions)
-        assertEquals(30, PlatformCatalog.functions.size)
+        assertEquals(56, PlatformCatalog.functions.size)
         assertEquals(PlatformCatalog.functions, PlatformCatalog.parse(source.replace("Фото", "\\u0424ото")))
     }
 
@@ -28,6 +28,32 @@ class PlatformCatalogTest {
             "dbGetDetection" to listOf("detectionId"),
             "dbSessionHistory" to listOf("sessionId", "cursor"),
             "dbDetectionsBetween" to listOf("from", "to", "cursor"),
+            "dbRegisterParticipant" to listOf("stableId", "displayName"),
+            "dbGetParticipant" to listOf("participantId"),
+            "dbFindParticipant" to listOf("stableId"),
+            "dbListParticipants" to listOf("cursor"),
+            "dbCreateGroup" to listOf("record"),
+            "dbUpdateGroup" to listOf("record"),
+            "dbCloseGroup" to listOf("record"),
+            "dbGetGroup" to listOf("groupId"),
+            "dbGetMapSettings" to listOf("groupId"),
+            "dbListGroups" to listOf("cursor"),
+            "dbAddGroupMember" to listOf("record"),
+            "dbLeaveGroup" to listOf("record"),
+            "dbGetGroupMembership" to listOf("groupId", "participantId"),
+            "dbListGroupMembers" to listOf("groupId", "cursor"),
+            "dbCreateInvitation" to listOf("record"),
+            "dbRevokeInvitation" to listOf("record"),
+            "dbGetInvitation" to listOf("invitationId"),
+            "dbFindInvitation" to listOf("verifier"),
+            "dbJoinGroupByInvitation" to listOf("record"),
+            "dbSaveGroupDetection" to listOf("record"),
+            "dbGetGroupDetection" to listOf("detectionId"),
+            "dbGetMapPoint" to listOf("pointId"),
+            "dbListGroupPoints" to listOf("groupId", "cursor"),
+            "dbReadMapSnapshot" to listOf("groupId", "cursor"),
+            "dbGetOperationResult" to listOf("authorId", "groupId", "operationId"),
+            "dbReplayOperation" to listOf("record"),
         )
         for ((name, argumentNames) in parameters) {
             assertEquals(argumentNames.map { PlatformParameter(it, Type.STRING) }, PlatformCatalog.find(name)?.parameters, name)

@@ -1,6 +1,6 @@
 # Работа с DeathBoobs из Go-n-on
 
-Вызовы DeathBoobs компилируются в `.albc` 3.2. GVM открывает локальную базу
+Базовые вызовы DeathBoobs используют `.albc` 3.2, [группы](#группы-deathboobs-в-профиле-33) — 3.3. GVM открывает локальную базу
 `<data-root>/<app-id>/db/main.db` при первом обращении. Для доступа к тем же
 данным после перезапуска укажите тот же `--data-root` и `--app-id`.
 
@@ -66,3 +66,92 @@ ID сессии или диапазоном. Пустая первая стро�
 обнаружения с одинаковым временем. [Пример чтения](../examples/deathboobs_read.al)
 читает сохранённые записи после перезапуска и выводит две порции.
 [Команды запуска](../examples/README.md#deathboobs-на-gvm).
+
+## Группы DeathBoobs в профиле 3.3
+
+Требуется DeathBoobs `8340dfc59f484d1fe02b893cb98cda368451718f` и GVM с профилем 3.3.
+Компилятор выбирает 3.3 при использовании хотя бы одного из вызовов ниже.
+У всех аргументов тип `String`, у результата — `TextResult`. Сначала проверяйте `ok`.
+
+В таблице поля внутри `record` и поля результата перечислены через пробел.
+В программе разделяйте их табуляцией `\t`. Пробелы внутри имён допустимы.
+Табуляция, CR и LF внутри текстовых полей запрещены. Пустое поле сохраняет
+свой разделитель. ID и версии — положительные десятичные u64. Время — как в 3.2.
+Флаги кодируются как `0` или `1`. Прикладной код отвечает за проверку личности
+перед передачей stableId и за соответствие автора текущему пользователю.
+
+| Опкод | Функция | Поля record | Поля результата |
+| --- | --- | --- | --- |
+| `0x6F` | `dbRegisterParticipant(stableId, displayName)` | — | `participant` |
+| `0x70` | `dbGetParticipant(participantId)` | — | `participant` |
+| `0x71` | `dbFindParticipant(stableId)` | — | `participant` |
+| `0x72` | `dbListParticipants(cursor)` | — | `page(participant)` |
+| `0x73` | `dbCreateGroup(record)` | `operationId ownerStableId ownerDisplayName name createdAt map` | `group` |
+| `0x74` | `dbUpdateGroup(record)` | `operationId groupId authorId expectedStateVersion name [map]` | `group` |
+| `0x75` | `dbCloseGroup(record)` | `operationId groupId authorId closedAt` | `group` |
+| `0x76` | `dbGetGroup(groupId)` | — | `group` |
+| `0x77` | `dbGetMapSettings(groupId)` | — | `stateVersion mapStateVersion map` |
+| `0x78` | `dbListGroups(cursor)` | — | `page(group)` |
+| `0x79` | `dbAddGroupMember(record)` | `operationId groupId authorId participantId joinedAt` | `member` |
+| `0x7A` | `dbLeaveGroup(record)` | `operationId groupId participantId leftAt` | `member` |
+| `0x7B` | `dbGetGroupMembership(groupId, participantId)` | — | `member` |
+| `0x7C` | `dbListGroupMembers(groupId, cursor)` | — | `page(member)` |
+| `0x7D` | `dbCreateInvitation(record)` | `operationId groupId authorId verifier createdAt` | `invitation` |
+| `0x7E` | `dbRevokeInvitation(record)` | `operationId groupId authorId invitationId revokedAt` | `invitation` |
+| `0x7F` | `dbGetInvitation(invitationId)` | — | `invitation` |
+| `0x80` | `dbFindInvitation(verifier)` | — | `invitation` |
+| `0x81` | `dbJoinGroupByInvitation(record)` | `operationId groupId participantId verifier joinedAt` | `member` |
+| `0x82` | `dbSaveGroupDetection(record)` | `operationId groupId authorId coordinateSystemId measurement` | `detectionId pointId stateVersion mapStateVersion` |
+| `0x83` | `dbGetGroupDetection(detectionId)` | — | `groupId authorId coordinateSystemId pointId hasConfidence detection` |
+| `0x84` | `dbGetMapPoint(pointId)` | — | `point` |
+| `0x85` | `dbListGroupPoints(groupId, cursor)` | — | `page(point)` |
+| `0x86` | `dbReadMapSnapshot(groupId, cursor)` | — | `snapshot` |
+| `0x87` | `dbGetOperationResult(authorId, groupId, operationId)` | — | `operation` |
+| `0x88` | `dbReplayOperation(record)` | `authorId groupId operationId kind fingerprint` | `operation` |
+
+- `participant` содержит `id stableId displayName`. Длины stableId и displayName
+  составляют 1–256 и 1–128 байт соответственно. Повторная регистрация сохраняет исходное имя.
+- `group` содержит `id ownerId sessionId stateVersion mapStateVersion createdAt closedAt name map`.
+  До закрытия closedAt пусто. Имя занимает 1–128 байт. При обновлении пустое имя
+  оставляет прежнее значение, а блок map можно полностью опустить.
+- `map` состоит из 13 полей
+  `mapId mapVersion coordinateSystemId originEast originNorth anchorX anchorY minX minY maxX maxY scalePpm orientation`.
+  Координаты — i32 в миллиметрах, единичный масштаб равен 1000000, поворот задан в сотых градуса.
+- `member` содержит `groupId participantId role joinedAt leftAt`. Роль владельца — 1,
+  участника — 2. У действующего участника leftAt пусто.
+- `invitation` содержит `id groupId createdAt revokedAt`. До отзыва revokedAt пусто.
+  verifier — вычисленное сервером проверочное значение из 32 байт в виде 64 hex-цифр.
+  Исходный код приглашения передавать нельзя.
+- `measurement` — девять полей dbSaveDetection из профиля 3.2. Пустое поле confidence
+  означает отсутствие оценки. При чтении `detection` совпадает с результатом dbGetDetection,
+  а флаг hasConfidence отличает отсутствие оценки от нуля.
+- `point` содержит `id detectionId groupId sessionId coordinateSystemId type x y frameReference`.
+  Тип 1 означает точку обнаружения.
+
+### Повтор записи
+
+Выбирайте новый operationId для каждой команды одного автора в одной группе.
+Для создания группы область ключа — владелец и groupId 0. Повтор с тем же ключом
+и аргументами возвращает исходный ответ даже после перезапуска. Другие аргументы
+для того же ключа или устаревшая expectedStateVersion дают код ошибки 6.
+После обрыва связи повторяйте запрос с прежним ключом.
+
+`operation` содержит `kind fingerprint stateVersion mapVersion responseHex`.
+fingerprint — 64 hex-цифры. responseHex — байты сохранённого ответа БД.
+dbReplayOperation проверяет тип и отпечаток без новой записи. Номера kind от 1 до 9
+соответствуют созданию, изменению и закрытию группы, добавлению участника,
+выходу, созданию и отзыву приглашения, вступлению по приглашению и записи обнаружения.
+
+### Страницы и снимки
+
+Начинайте с курсора `""`. В ответе dbList* первая строка содержит ID для
+продолжения или пустую строку в конце списка. Далее идут до 32 записей через
+`\n`, по возрастанию ID. Для списка членов используется participantId.
+Каждый запрос списка читает актуальное состояние.
+
+У dbReadMapSnapshot первая строка содержит
+`cursor status groupId stateVersion mapStateVersion map`. Остальные строки
+содержат `pointId detectionId type x y`. Статус 1 означает продолжение
+с курсором `groupId:stateVersion:mapStateVersion:lastPointId`, 2 — конец,
+3 — пустую карту. При статусе 4 карта изменилась во время чтения.
+Отбросьте предыдущие страницы и начните с пустым курсором.

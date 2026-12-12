@@ -6,7 +6,7 @@ package ru.itmo.applang.bytecode
  * или изменении опкода обновляй оба места в одном коммите.
  *
  * Диапазон 0x01-0x3F зарезервирован за v1. Профиль 2.0 добавляет ровно 0x40-0x42, не меняя
- * семантику кодов v1; 3.0 добавляет 0x50–0x65, 3.1 — 0x66–0x67, 3.2 — 0x68–0x6E.
+ * семантику кодов v1; 3.0 добавляет 0x50–0x65, 3.1 — 0x66–0x67, 3.2 — 0x68–0x6E, 3.3 — 0x6F–0x88.
  */
 enum class Opcode(
     val code: Int,
@@ -86,6 +86,32 @@ enum class Opcode(
     DB_GET_DETECTION(0x6C, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
     DB_SESSION_HISTORY(0x6D, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
     DB_DETECTIONS_BETWEEN(0x6E, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.DEATHBOOBS_VERSION_MINOR),
+    DB_REGISTER_PARTICIPANT(0x6F, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_PARTICIPANT(0x70, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_FIND_PARTICIPANT(0x71, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_LIST_PARTICIPANTS(0x72, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_CREATE_GROUP(0x73, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_UPDATE_GROUP(0x74, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_CLOSE_GROUP(0x75, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_GROUP(0x76, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_MAP_SETTINGS(0x77, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_LIST_GROUPS(0x78, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_ADD_GROUP_MEMBER(0x79, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_LEAVE_GROUP(0x7A, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_GROUP_MEMBERSHIP(0x7B, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_LIST_GROUP_MEMBERS(0x7C, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_CREATE_INVITATION(0x7D, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_REVOKE_INVITATION(0x7E, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_INVITATION(0x7F, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_FIND_INVITATION(0x80, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_JOIN_GROUP_BY_INVITATION(0x81, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_SAVE_GROUP_DETECTION(0x82, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_GROUP_DETECTION(0x83, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_MAP_POINT(0x84, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_LIST_GROUP_POINTS(0x85, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_READ_MAP_SNAPSHOT(0x86, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_GET_OPERATION_RESULT(0x87, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
+    DB_REPLAY_OPERATION(0x88, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GROUPS_VERSION_MINOR),
     ;
 
     fun isAvailableIn(major: Int, minor: Int): Boolean =
