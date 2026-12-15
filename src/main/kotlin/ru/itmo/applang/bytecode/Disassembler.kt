@@ -165,6 +165,16 @@ object Disassembler {
         Instruction.DbListGroupPoints,
         Instruction.DbReadMapSnapshot,
         Instruction.DbGetOperationResult,
+        Instruction.ConnectionKey,
+        Instruction.ConnectionByKey,
+        Instruction.UnixTimeMs,
+        Instruction.Sha256,
+        Instruction.HmacSha256,
+        Instruction.Utf8Size,
+        Instruction.CompareUnsigned,
+        Instruction.ValidateField,
+        Instruction.ValidateHex,
+        Instruction.CheckTimestamp,
         Instruction.DbReplayOperation -> instruction.opcode.name
         is Instruction.AllocObject ->
             "ALLOC_OBJECT ${instruction.classIndex}  ; ${module.classes.getOrNull(instruction.classIndex)?.name ?: "?"}"

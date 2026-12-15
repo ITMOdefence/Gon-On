@@ -62,6 +62,16 @@ object PlatformAbi {
         "dbListGroupPoints" to Instruction.DbListGroupPoints,
         "dbReadMapSnapshot" to Instruction.DbReadMapSnapshot,
         "dbGetOperationResult" to Instruction.DbGetOperationResult,
+        "connectionKey" to Instruction.ConnectionKey,
+        "connectionByKey" to Instruction.ConnectionByKey,
+        "unixTimeMs" to Instruction.UnixTimeMs,
+        "sha256" to Instruction.Sha256,
+        "hmacSha256" to Instruction.HmacSha256,
+        "utf8Size" to Instruction.Utf8Size,
+        "compareUnsigned" to Instruction.CompareUnsigned,
+        "validateField" to Instruction.ValidateField,
+        "validateHex" to Instruction.ValidateHex,
+        "checkTimestamp" to Instruction.CheckTimestamp,
         "dbReplayOperation" to Instruction.DbReplayOperation,
     )
 

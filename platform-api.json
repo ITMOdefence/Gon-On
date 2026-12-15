@@ -6,7 +6,12 @@
       "name": "openWindow",
       "description": "Открывает окно с указанным заголовком и возвращает ссылку на него в результате операции.",
       "group": "window",
-      "parameters": [{ "name": "title", "type": "String" }],
+      "parameters": [
+        {
+          "name": "title",
+          "type": "String"
+        }
+      ],
       "returnType": "WindowResult"
     },
     {
@@ -14,8 +19,14 @@
       "description": "Показывает указанный текст в окне приложения.",
       "group": "window",
       "parameters": [
-        { "name": "window", "type": "WindowRef" },
-        { "name": "text", "type": "String" }
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "text",
+          "type": "String"
+        }
       ],
       "returnType": "Status"
     },
@@ -24,9 +35,18 @@
       "description": "Добавляет в окно кнопку с надписью label и идентификатором id, по которому приложение узнаёт о нажатии.",
       "group": "window",
       "parameters": [
-        { "name": "window", "type": "WindowRef" },
-        { "name": "id", "type": "Int" },
-        { "name": "label", "type": "String" }
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "id",
+          "type": "Int"
+        },
+        {
+          "name": "label",
+          "type": "String"
+        }
       ],
       "returnType": "Status"
     },
@@ -35,8 +55,14 @@
       "description": "Добавляет в окно поле ввода с идентификатором id, чтобы пользователь мог ввести текст.",
       "group": "window",
       "parameters": [
-        { "name": "window", "type": "WindowRef" },
-        { "name": "id", "type": "Int" }
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "id",
+          "type": "Int"
+        }
       ],
       "returnType": "Status"
     },
@@ -45,8 +71,14 @@
       "description": "Возвращает текст, введённый пользователем в поле с указанным идентификатором в этом окне.",
       "group": "window",
       "parameters": [
-        { "name": "window", "type": "WindowRef" },
-        { "name": "id", "type": "Int" }
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "id",
+          "type": "Int"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -55,8 +87,14 @@
       "description": "Рисует в окне изображение из ресурсов приложения с именем asset.",
       "group": "window",
       "parameters": [
-        { "name": "window", "type": "WindowRef" },
-        { "name": "asset", "type": "String" }
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "asset",
+          "type": "String"
+        }
       ],
       "returnType": "Status"
     },
@@ -65,9 +103,18 @@
       "description": "Рисует в окне метку в точке с координатами x и y, например поверх изображения карты.",
       "group": "window",
       "parameters": [
-        { "name": "window", "type": "WindowRef" },
-        { "name": "x", "type": "Int" },
-        { "name": "y", "type": "Int" }
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "x",
+          "type": "Int"
+        },
+        {
+          "name": "y",
+          "type": "Int"
+        }
       ],
       "returnType": "Status"
     },
@@ -75,7 +122,12 @@
       "name": "listen",
       "description": "Начинает ожидать входящие сетевые соединения на указанном порту и возвращает ссылку для управления прослушиванием.",
       "group": "network",
-      "parameters": [{ "name": "port", "type": "Int" }],
+      "parameters": [
+        {
+          "name": "port",
+          "type": "Int"
+        }
+      ],
       "returnType": "ListenerResult"
     },
     {
@@ -83,8 +135,14 @@
       "description": "Подключается к указанному сетевому адресу и порту и возвращает ссылку на соединение в результате операции.",
       "group": "network",
       "parameters": [
-        { "name": "address", "type": "String" },
-        { "name": "port", "type": "Int" }
+        {
+          "name": "address",
+          "type": "String"
+        },
+        {
+          "name": "port",
+          "type": "Int"
+        }
       ],
       "returnType": "ConnectionResult"
     },
@@ -93,8 +151,14 @@
       "description": "Отправляет текст через указанное открытое сетевое соединение.",
       "group": "network",
       "parameters": [
-        { "name": "connection", "type": "ConnectionRef" },
-        { "name": "text", "type": "String" }
+        {
+          "name": "connection",
+          "type": "ConnectionRef"
+        },
+        {
+          "name": "text",
+          "type": "String"
+        }
       ],
       "returnType": "Status"
     },
@@ -102,14 +166,24 @@
       "name": "closeConnection",
       "description": "Закрывает указанное сетевое соединение.",
       "group": "network",
-      "parameters": [{ "name": "connection", "type": "ConnectionRef" }],
+      "parameters": [
+        {
+          "name": "connection",
+          "type": "ConnectionRef"
+        }
+      ],
       "returnType": "Status"
     },
     {
       "name": "closeListener",
       "description": "Прекращает ожидание новых соединений для указанной ссылки на прослушивание порта.",
       "group": "network",
-      "parameters": [{ "name": "listener", "type": "ListenerRef" }],
+      "parameters": [
+        {
+          "name": "listener",
+          "type": "ListenerRef"
+        }
+      ],
       "returnType": "Status"
     },
     {
@@ -124,8 +198,14 @@
       "description": "Отправляет снимок по ссылке photo на сервер по указанному URL и возвращает текст ответа сервера.",
       "group": "device",
       "parameters": [
-        { "name": "url", "type": "String" },
-        { "name": "photo", "type": "PhotoRef" }
+        {
+          "name": "url",
+          "type": "String"
+        },
+        {
+          "name": "photo",
+          "type": "PhotoRef"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -140,14 +220,24 @@
       "name": "releasePhoto",
       "description": "Освобождает снимок, когда он больше не нужен приложению.",
       "group": "device",
-      "parameters": [{ "name": "photo", "type": "PhotoRef" }],
+      "parameters": [
+        {
+          "name": "photo",
+          "type": "PhotoRef"
+        }
+      ],
       "returnType": "Status"
     },
     {
       "name": "readText",
       "description": "Читает текст из файла с указанным именем в постоянном каталоге приложения.",
       "group": "storage",
-      "parameters": [{ "name": "name", "type": "String" }],
+      "parameters": [
+        {
+          "name": "name",
+          "type": "String"
+        }
+      ],
       "returnType": "TextResult"
     },
     {
@@ -155,8 +245,14 @@
       "description": "Сохраняет текст в файл с указанным именем в постоянном каталоге приложения.",
       "group": "storage",
       "parameters": [
-        { "name": "name", "type": "String" },
-        { "name": "text", "type": "String" }
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "text",
+          "type": "String"
+        }
       ],
       "returnType": "Status"
     },
@@ -164,14 +260,24 @@
       "name": "formatInt",
       "description": "Преобразует целое число в строку для показа, сохранения или отправки по сети.",
       "group": "text",
-      "parameters": [{ "name": "value", "type": "Int" }],
+      "parameters": [
+        {
+          "name": "value",
+          "type": "Int"
+        }
+      ],
       "returnType": "String"
     },
     {
       "name": "parseInt",
       "description": "Преобразует строку в целое число и возвращает результат либо ошибку, если преобразование невозможно.",
       "group": "text",
-      "parameters": [{ "name": "text", "type": "String" }],
+      "parameters": [
+        {
+          "name": "text",
+          "type": "String"
+        }
+      ],
       "returnType": "IntResult"
     },
     {
@@ -179,9 +285,18 @@
       "description": "Извлекает поле с указанным индексом из текста, в котором поля разделены строкой separator.",
       "group": "text",
       "parameters": [
-        { "name": "text", "type": "String" },
-        { "name": "separator", "type": "String" },
-        { "name": "index", "type": "Int" }
+        {
+          "name": "text",
+          "type": "String"
+        },
+        {
+          "name": "separator",
+          "type": "String"
+        },
+        {
+          "name": "index",
+          "type": "Int"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -196,21 +311,36 @@
       "name": "netbroPublish",
       "description": "Передаёт одну команду NetBro в виде JSON и возвращает результат локальной публикации.",
       "group": "netbro",
-      "parameters": [{ "name": "command", "type": "String" }],
+      "parameters": [
+        {
+          "name": "command",
+          "type": "String"
+        }
+      ],
       "returnType": "Status"
     },
     {
       "name": "dbStartSession",
       "description": "Создаёт сессию DeathBoobs с указанным временем начала и возвращает её десятичный ID после записи.",
       "group": "database",
-      "parameters": [{ "name": "startedAt", "type": "String" }],
+      "parameters": [
+        {
+          "name": "startedAt",
+          "type": "String"
+        }
+      ],
       "returnType": "TextResult"
     },
     {
       "name": "dbGetSession",
       "description": "Читает сессию DeathBoobs по ID и возвращает её поля через табуляцию.",
       "group": "database",
-      "parameters": [{ "name": "sessionId", "type": "String" }],
+      "parameters": [
+        {
+          "name": "sessionId",
+          "type": "String"
+        }
+      ],
       "returnType": "TextResult"
     },
     {
@@ -218,8 +348,14 @@
       "description": "Завершает сессию DeathBoobs по ID с указанным временем окончания.",
       "group": "database",
       "parameters": [
-        { "name": "sessionId", "type": "String" },
-        { "name": "finishedAt", "type": "String" }
+        {
+          "name": "sessionId",
+          "type": "String"
+        },
+        {
+          "name": "finishedAt",
+          "type": "String"
+        }
       ],
       "returnType": "Status"
     },
@@ -227,14 +363,24 @@
       "name": "dbSaveDetection",
       "description": "Записывает одну строку обнаружения DeathBoobs и возвращает десятичный ID записи.",
       "group": "database",
-      "parameters": [{ "name": "record", "type": "String" }],
+      "parameters": [
+        {
+          "name": "record",
+          "type": "String"
+        }
+      ],
       "returnType": "TextResult"
     },
     {
       "name": "dbGetDetection",
       "description": "Читает обнаружение DeathBoobs по ID и возвращает его поля через табуляцию.",
       "group": "database",
-      "parameters": [{ "name": "detectionId", "type": "String" }],
+      "parameters": [
+        {
+          "name": "detectionId",
+          "type": "String"
+        }
+      ],
       "returnType": "TextResult"
     },
     {
@@ -242,8 +388,14 @@
       "description": "Возвращает до 32 обнаружений одной сессии и курсор продолжения в первой строке.",
       "group": "database",
       "parameters": [
-        { "name": "sessionId", "type": "String" },
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "sessionId",
+          "type": "String"
+        },
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -252,9 +404,18 @@
       "description": "Возвращает до 32 обнаружений за включительный интервал времени и курсор продолжения в первой строке.",
       "group": "database",
       "parameters": [
-        { "name": "from", "type": "String" },
-        { "name": "to", "type": "String" },
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "from",
+          "type": "String"
+        },
+        {
+          "name": "to",
+          "type": "String"
+        },
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -263,8 +424,14 @@
       "description": "Регистрирует участника или возвращает сохранённое имя при повторе.",
       "group": "database",
       "parameters": [
-        { "name": "stableId", "type": "String" },
-        { "name": "displayName", "type": "String" }
+        {
+          "name": "stableId",
+          "type": "String"
+        },
+        {
+          "name": "displayName",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -273,7 +440,10 @@
       "description": "Возвращает участника по числовому ID.",
       "group": "database",
       "parameters": [
-        { "name": "participantId", "type": "String" }
+        {
+          "name": "participantId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -282,7 +452,10 @@
       "description": "Ищет участника по стабильному идентификатору.",
       "group": "database",
       "parameters": [
-        { "name": "stableId", "type": "String" }
+        {
+          "name": "stableId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -291,7 +464,10 @@
       "description": "Читает страницу зарегистрированных участников по возрастанию ID.",
       "group": "database",
       "parameters": [
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -300,7 +476,10 @@
       "description": "Создаёт группу, сессию и запись владельца одной операцией.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -309,7 +488,10 @@
       "description": "Обновляет имя или настройки карты при совпадении версии группы.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -318,7 +500,10 @@
       "description": "Закрывает группу и связанную с ней сессию.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -327,7 +512,10 @@
       "description": "Возвращает группу, её версии и настройки карты.",
       "group": "database",
       "parameters": [
-        { "name": "groupId", "type": "String" }
+        {
+          "name": "groupId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -336,7 +524,10 @@
       "description": "Возвращает версии группы и настройки карты.",
       "group": "database",
       "parameters": [
-        { "name": "groupId", "type": "String" }
+        {
+          "name": "groupId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -345,7 +536,10 @@
       "description": "Читает страницу групп по возрастанию ID.",
       "group": "database",
       "parameters": [
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -354,7 +548,10 @@
       "description": "Добавляет зарегистрированного участника от имени владельца.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -363,7 +560,10 @@
       "description": "Завершает участие в группе.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -372,8 +572,14 @@
       "description": "Возвращает роль и период участия в группе.",
       "group": "database",
       "parameters": [
-        { "name": "groupId", "type": "String" },
-        { "name": "participantId", "type": "String" }
+        {
+          "name": "groupId",
+          "type": "String"
+        },
+        {
+          "name": "participantId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -382,8 +588,14 @@
       "description": "Читает страницу текущих и бывших участников группы.",
       "group": "database",
       "parameters": [
-        { "name": "groupId", "type": "String" },
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "groupId",
+          "type": "String"
+        },
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -392,7 +604,10 @@
       "description": "Создаёт приглашение по проверочному значению.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -401,7 +616,10 @@
       "description": "Отзывает приглашение владельца группы.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -410,7 +628,10 @@
       "description": "Возвращает сведения о приглашении по ID.",
       "group": "database",
       "parameters": [
-        { "name": "invitationId", "type": "String" }
+        {
+          "name": "invitationId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -419,7 +640,10 @@
       "description": "Ищет приглашение по проверочному значению.",
       "group": "database",
       "parameters": [
-        { "name": "verifier", "type": "String" }
+        {
+          "name": "verifier",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -428,7 +652,10 @@
       "description": "Оформляет вступление в группу по приглашению.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -437,7 +664,10 @@
       "description": "Атомарно сохраняет обнаружение и точку группы.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -446,7 +676,10 @@
       "description": "Возвращает обнаружение с автором и ссылкой на точку.",
       "group": "database",
       "parameters": [
-        { "name": "detectionId", "type": "String" }
+        {
+          "name": "detectionId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -455,7 +688,10 @@
       "description": "Возвращает точку карты по ID.",
       "group": "database",
       "parameters": [
-        { "name": "pointId", "type": "String" }
+        {
+          "name": "pointId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -464,8 +700,14 @@
       "description": "Читает страницу точек группы по возрастанию ID.",
       "group": "database",
       "parameters": [
-        { "name": "groupId", "type": "String" },
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "groupId",
+          "type": "String"
+        },
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -474,8 +716,14 @@
       "description": "Читает страницу версионного снимка карты и сообщает об изменении версии.",
       "group": "database",
       "parameters": [
-        { "name": "groupId", "type": "String" },
-        { "name": "cursor", "type": "String" }
+        {
+          "name": "groupId",
+          "type": "String"
+        },
+        {
+          "name": "cursor",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -484,9 +732,18 @@
       "description": "Возвращает сохранённый результат операции по составному ключу.",
       "group": "database",
       "parameters": [
-        { "name": "authorId", "type": "String" },
-        { "name": "groupId", "type": "String" },
-        { "name": "operationId", "type": "String" }
+        {
+          "name": "authorId",
+          "type": "String"
+        },
+        {
+          "name": "groupId",
+          "type": "String"
+        },
+        {
+          "name": "operationId",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
     },
@@ -495,9 +752,151 @@
       "description": "Проверяет тип и отпечаток операции и возвращает сохранённый результат.",
       "group": "database",
       "parameters": [
-        { "name": "record", "type": "String" }
+        {
+          "name": "record",
+          "type": "String"
+        }
       ],
       "returnType": "TextResult"
+    },
+    {
+      "name": "connectionKey",
+      "description": "Служебная операция сервера: connectionKey",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "connection",
+          "type": "ConnectionRef"
+        }
+      ],
+      "returnType": "IntResult"
+    },
+    {
+      "name": "connectionByKey",
+      "description": "Служебная операция сервера: connectionByKey",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "Int"
+        }
+      ],
+      "returnType": "ConnectionResult"
+    },
+    {
+      "name": "unixTimeMs",
+      "description": "Служебная операция сервера: unixTimeMs",
+      "group": "server",
+      "parameters": [],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "sha256",
+      "description": "Служебная операция сервера: sha256",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "text",
+          "type": "String"
+        }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "hmacSha256",
+      "description": "Служебная операция сервера: hmacSha256",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "keyHex",
+          "type": "String"
+        },
+        {
+          "name": "text",
+          "type": "String"
+        }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "utf8Size",
+      "description": "Служебная операция сервера: utf8Size",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "text",
+          "type": "String"
+        }
+      ],
+      "returnType": "IntResult"
+    },
+    {
+      "name": "compareUnsigned",
+      "description": "Служебная операция сервера: compareUnsigned",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "left",
+          "type": "String"
+        },
+        {
+          "name": "right",
+          "type": "String"
+        }
+      ],
+      "returnType": "IntResult"
+    },
+    {
+      "name": "validateField",
+      "description": "Служебная операция сервера: validateField",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "text",
+          "type": "String"
+        },
+        {
+          "name": "maxBytes",
+          "type": "Int"
+        }
+      ],
+      "returnType": "Status"
+    },
+    {
+      "name": "validateHex",
+      "description": "Служебная операция сервера: validateHex",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "text",
+          "type": "String"
+        },
+        {
+          "name": "maxBytes",
+          "type": "Int"
+        }
+      ],
+      "returnType": "Status"
+    },
+    {
+      "name": "checkTimestamp",
+      "description": "Служебная операция сервера: checkTimestamp",
+      "group": "server",
+      "parameters": [
+        {
+          "name": "timestamp",
+          "type": "String"
+        },
+        {
+          "name": "maxPastMs",
+          "type": "Int"
+        },
+        {
+          "name": "maxFutureMs",
+          "type": "Int"
+        }
+      ],
+      "returnType": "Status"
     }
   ]
 }
