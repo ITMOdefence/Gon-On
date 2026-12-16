@@ -72,6 +72,12 @@ object PlatformAbi {
         "validateField" to Instruction.ValidateField,
         "validateHex" to Instruction.ValidateHex,
         "checkTimestamp" to Instruction.CheckTimestamp,
+        "dbSaveGroupDetectionGeo" to Instruction.DbSaveGroupDetectionGeo,
+        "dbReadMapSnapshotGeo" to Instruction.DbReadMapSnapshotGeo,
+        "dbReplayLegacyGroupDetection" to Instruction.DbReplayLegacyGroupDetection,
+        "getDeviceHeading" to Instruction.GetDeviceHeading,
+        "drawMap" to Instruction.DrawMap,
+        "setAppTimer" to Instruction.SetAppTimer,
         "dbReplayOperation" to Instruction.DbReplayOperation,
     )
 
@@ -107,6 +113,7 @@ object PlatformAbi {
         Event(4, "onConnectionClosed", listOf(state, Type.ClassType("ConnectionRef"), Type.INT)),
         Event(5, "onNetBroUpdate", listOf(state, Type.STRING), BytecodeModule.NETBRO_VERSION_MINOR),
         Event(6, "onNetBroResyncRequired", listOf(state), BytecodeModule.NETBRO_VERSION_MINOR),
+        Event(7, "onAppTimer", listOf(state, Type.STRING), BytecodeModule.GEO_VERSION_MINOR),
     )
 
     fun type(name: String): Type = when (name) {

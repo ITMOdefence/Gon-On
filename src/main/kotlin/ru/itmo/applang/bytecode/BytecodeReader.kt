@@ -339,6 +339,12 @@ object BytecodeReader {
                 Opcode.VALIDATE_FIELD -> Instruction.ValidateField
                 Opcode.VALIDATE_HEX -> Instruction.ValidateHex
                 Opcode.CHECK_TIMESTAMP -> Instruction.CheckTimestamp
+                Opcode.DB_SAVE_GROUP_DETECTION_GEO -> Instruction.DbSaveGroupDetectionGeo
+                Opcode.DB_READ_MAP_SNAPSHOT_GEO -> Instruction.DbReadMapSnapshotGeo
+                Opcode.DB_REPLAY_LEGACY_GROUP_DETECTION -> Instruction.DbReplayLegacyGroupDetection
+                Opcode.GET_DEVICE_HEADING -> Instruction.GetDeviceHeading
+                Opcode.DRAW_MAP -> Instruction.DrawMap
+                Opcode.SET_APP_TIMER -> Instruction.SetAppTimer
                 Opcode.DB_REPLAY_OPERATION -> Instruction.DbReplayOperation
             }
         }

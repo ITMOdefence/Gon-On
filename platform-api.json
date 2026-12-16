@@ -897,6 +897,81 @@
         }
       ],
       "returnType": "Status"
+    },
+    {
+      "name": "dbSaveGroupDetectionGeo",
+      "description": "Сохраняет групповую точку WGS 84.",
+      "group": "database",
+      "parameters": [
+        {
+          "name": "record",
+          "type": "String"
+        }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbReadMapSnapshotGeo",
+      "description": "Читает страницу географических точек группы.",
+      "group": "database",
+      "parameters": [
+        {
+          "name": "groupId",
+          "type": "String"
+        },
+        {
+          "name": "cursor",
+          "type": "String"
+        }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "dbReplayLegacyGroupDetection",
+      "description": "Проверяет результат старой операции без записи.",
+      "group": "database",
+      "parameters": [
+        {
+          "name": "record",
+          "type": "String"
+        }
+      ],
+      "returnType": "TextResult"
+    },
+    {
+      "name": "getDeviceHeading",
+      "description": "Возвращает направление от географического севера в сотых долях градуса.",
+      "group": "location",
+      "parameters": [],
+      "returnType": "IntResult"
+    },
+    {
+      "name": "drawMap",
+      "description": "Заменяет или закрывает слой карты окна.",
+      "group": "window",
+      "parameters": [
+        {
+          "name": "window",
+          "type": "WindowRef"
+        },
+        {
+          "name": "frame",
+          "type": "String"
+        }
+      ],
+      "returnType": "Status"
+    },
+    {
+      "name": "setAppTimer",
+      "description": "Устанавливает период приложения в миллисекундах или останавливает таймер нулём.",
+      "group": "timer",
+      "parameters": [
+        {
+          "name": "periodMs",
+          "type": "Int"
+        }
+      ],
+      "returnType": "Status"
     }
   ]
 }

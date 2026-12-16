@@ -155,3 +155,25 @@ dbReplayOperation проверяет тип и отпечаток без нов�
 с курсором `groupId:stateVersion:mapStateVersion:lastPointId`, 2 — конец,
 3 — пустую карту. При статусе 4 карта изменилась во время чтения.
 Отбросьте предыдущие страницы и начните с пустым курсором.
+
+## ALBC 3.5. Групповые записи WGS 84
+
+Все три функции возвращают TextResult. Значения ID и версий передаются
+десятичным текстом без сужения к Int. В строках используется TAB.
+
+| Код | Сигнатура | Результат |
+| --- | --- | --- |
+| 0x93 | `dbSaveGroupDetectionGeo(record: String)` | `detectionId pointId stateVersion mapStateVersion` |
+| 0x94 | `dbReadMapSnapshotGeo(groupId: String, cursor: String)` | Заголовок `cursor status groupId stateVersion mapStateVersion map[13]`, затем строки `pointId detectionId type latitudeE6 longitudeE6` через LF |
+| 0x95 | `dbReplayLegacyGroupDetection(record: String)` | Исходные `detectionId pointId stateVersion mapStateVersion` без записи |
+
+Вход 0x93 — `operationId groupId authorId coordinateSystemId sessionId capturedAtMs targetId latitudeE6 longitudeE6 azimuthCdeg distanceMm confidence frameReferenceHex`.
+Широта и долгота в миллионных долях градуса, включая ±90° и ±180°.
+Старая команда 0x95 принимает неизменённый вход 0x82 с локальными xMm и yMm.
+Проверяются ключ и отпечаток всех аргументов. Отсутствие результата даёт
+CORE_NOT_FOUND, несовпадение аргументов или формата даёт CORE_ALREADY_EXISTS.
+
+Курсор `groupId:stateVersion:mapStateVersion:lastPointId` и статусы совпадают
+с 0x86. Курсор продвигается через локальные записи, которые не попадают в
+географические строки. Границы и система координат ресурса остаются метаданными.
+Вызовы 0x83…0x86 при выдаче географической точки возвращают CORE_UNSUPPORTED.

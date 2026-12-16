@@ -126,5 +126,11 @@ sealed class Instruction(val opcode: Opcode) {
     data object ValidateField : Instruction(Opcode.VALIDATE_FIELD)
     data object ValidateHex : Instruction(Opcode.VALIDATE_HEX)
     data object CheckTimestamp : Instruction(Opcode.CHECK_TIMESTAMP)
+    data object DbSaveGroupDetectionGeo : Instruction(Opcode.DB_SAVE_GROUP_DETECTION_GEO)
+    data object DbReadMapSnapshotGeo : Instruction(Opcode.DB_READ_MAP_SNAPSHOT_GEO)
+    data object DbReplayLegacyGroupDetection : Instruction(Opcode.DB_REPLAY_LEGACY_GROUP_DETECTION)
+    data object GetDeviceHeading : Instruction(Opcode.GET_DEVICE_HEADING)
+    data object DrawMap : Instruction(Opcode.DRAW_MAP)
+    data object SetAppTimer : Instruction(Opcode.SET_APP_TIMER)
     data object DbReplayOperation : Instruction(Opcode.DB_REPLAY_OPERATION)
 }

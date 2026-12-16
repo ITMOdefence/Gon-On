@@ -122,6 +122,12 @@ enum class Opcode(
     VALIDATE_FIELD(0x90, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.SERVER_VERSION_MINOR),
     VALIDATE_HEX(0x91, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.SERVER_VERSION_MINOR),
     CHECK_TIMESTAMP(0x92, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.SERVER_VERSION_MINOR),
+    DB_SAVE_GROUP_DETECTION_GEO(0x93, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GEO_VERSION_MINOR),
+    DB_READ_MAP_SNAPSHOT_GEO(0x94, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GEO_VERSION_MINOR),
+    DB_REPLAY_LEGACY_GROUP_DETECTION(0x95, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GEO_VERSION_MINOR),
+    GET_DEVICE_HEADING(0x96, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GEO_VERSION_MINOR),
+    DRAW_MAP(0x97, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GEO_VERSION_MINOR),
+    SET_APP_TIMER(0x98, sinceVersionMajor = 3, sinceVersionMinor = BytecodeModule.GEO_VERSION_MINOR),
     ;
 
     fun isAvailableIn(major: Int, minor: Int): Boolean =

@@ -175,6 +175,12 @@ object Disassembler {
         Instruction.ValidateField,
         Instruction.ValidateHex,
         Instruction.CheckTimestamp,
+        Instruction.DbSaveGroupDetectionGeo,
+        Instruction.DbReadMapSnapshotGeo,
+        Instruction.DbReplayLegacyGroupDetection,
+        Instruction.GetDeviceHeading,
+        Instruction.DrawMap,
+        Instruction.SetAppTimer,
         Instruction.DbReplayOperation -> instruction.opcode.name
         is Instruction.AllocObject ->
             "ALLOC_OBJECT ${instruction.classIndex}  ; ${module.classes.getOrNull(instruction.classIndex)?.name ?: "?"}"

@@ -290,6 +290,12 @@ object BytecodeWriter {
             Instruction.ValidateField,
             Instruction.ValidateHex,
             Instruction.CheckTimestamp,
+            Instruction.DbSaveGroupDetectionGeo,
+            Instruction.DbReadMapSnapshotGeo,
+            Instruction.DbReplayLegacyGroupDetection,
+            Instruction.GetDeviceHeading,
+            Instruction.DrawMap,
+            Instruction.SetAppTimer,
             Instruction.DbReplayOperation,
                 -> Unit
         }
