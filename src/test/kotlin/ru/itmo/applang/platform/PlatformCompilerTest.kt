@@ -81,6 +81,8 @@ class PlatformCompilerTest {
         val expectedMinor = when (code) {
             in 0x68..0x6E -> 2
             in 0x6F..0x88 -> 3
+            in 0x89..0x92 -> 4
+            in 0x93..0x98 -> 5
             in 0x66..0x67 -> 1
             else -> 0
         }
@@ -111,7 +113,7 @@ class PlatformCompilerTest {
             }
         """.trimIndent())
 
-        val groupCalls = PlatformCatalog.functions.filter { it.instruction.opcode.code >= 0x6F }
+        val groupCalls = PlatformCatalog.functions.filter { it.instruction.opcode.code in 0x6F..0x88 }
             .joinToString("\n") { function ->
                 val args = function.parameters.joinToString { "\"1\"" }
                 "${function.name}($args);"
@@ -121,7 +123,28 @@ class PlatformCompilerTest {
         assertEquals(groups.module, BytecodeReader.readFromBytes(groups.bytes))
 
         // Assert
-        val opcodes = (groups.module.functions + calls.module.functions + app.module.functions + netBro.module.functions + database.module.functions)
+        val server = compilePlatform("""
+            fun check(c: ConnectionRef) {
+                connectionKey(c); connectionByKey(1); unixTimeMs(); sha256("abc");
+                hmacSha256("00", "abc"); utf8Size("abc"); compareUnsigned("1", "2");
+                validateField("abc", 128); validateHex("00", 1); checkTimestamp("0", -1, 0);
+            }
+            fun main() {}
+        """.trimIndent())
+        val geo = compilePlatform("""
+            class AppState {}
+            fun onAppTimer(state: AppState, nowMs: String) { println(nowMs); }
+            fun show(window: WindowRef) { drawMap(window, ""); }
+            fun main() {
+                bindAppState(AppState());
+                setAppTimer(1000); getDeviceHeading();
+                dbReadMapSnapshotGeo("1", ""); dbSaveGroupDetectionGeo(""); dbReplayLegacyGroupDetection("");
+            }
+        """.trimIndent())
+        assertEquals(5, geo.module.versionMinor)
+        assertEquals(listOf(7), geo.module.events.handlers.map { it.eventKind })
+        assertEquals(geo.module, BytecodeReader.readFromBytes(geo.bytes))
+        val opcodes = (geo.module.functions + server.module.functions + groups.module.functions + calls.module.functions + app.module.functions + netBro.module.functions + database.module.functions)
             .flatMap { it.instructions }.map { it.opcode }.toSet()
         assertTrue(opcodes.containsAll(Opcode.entries.filter { it.sinceVersionMajor == 3 }))
         assertEquals(13, app.module.events.appStateClassIndex)
@@ -289,6 +312,12 @@ class PlatformCompilerTest {
             Arguments.of("dbReadMapSnapshot", 0x86, "TextResult"),
             Arguments.of("dbGetOperationResult", 0x87, "TextResult"),
             Arguments.of("dbReplayOperation", 0x88, "TextResult"),
+            Arguments.of("dbSaveGroupDetectionGeo", 0x93, "TextResult"),
+            Arguments.of("dbReadMapSnapshotGeo", 0x94, "TextResult"),
+            Arguments.of("dbReplayLegacyGroupDetection", 0x95, "TextResult"),
+            Arguments.of("getDeviceHeading", 0x96, "IntResult"),
+            Arguments.of("drawMap", 0x97, "Status"),
+            Arguments.of("setAppTimer", 0x98, "Status"),
         )
 
         @JvmStatic fun rejections() = listOf(

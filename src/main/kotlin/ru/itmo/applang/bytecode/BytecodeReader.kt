@@ -329,6 +329,22 @@ object BytecodeReader {
                 Opcode.DB_LIST_GROUP_POINTS -> Instruction.DbListGroupPoints
                 Opcode.DB_READ_MAP_SNAPSHOT -> Instruction.DbReadMapSnapshot
                 Opcode.DB_GET_OPERATION_RESULT -> Instruction.DbGetOperationResult
+                Opcode.CONNECTION_KEY -> Instruction.ConnectionKey
+                Opcode.CONNECTION_BY_KEY -> Instruction.ConnectionByKey
+                Opcode.UNIX_TIME_MS -> Instruction.UnixTimeMs
+                Opcode.SHA256 -> Instruction.Sha256
+                Opcode.HMAC_SHA256 -> Instruction.HmacSha256
+                Opcode.UTF8_SIZE -> Instruction.Utf8Size
+                Opcode.COMPARE_UNSIGNED -> Instruction.CompareUnsigned
+                Opcode.VALIDATE_FIELD -> Instruction.ValidateField
+                Opcode.VALIDATE_HEX -> Instruction.ValidateHex
+                Opcode.CHECK_TIMESTAMP -> Instruction.CheckTimestamp
+                Opcode.DB_SAVE_GROUP_DETECTION_GEO -> Instruction.DbSaveGroupDetectionGeo
+                Opcode.DB_READ_MAP_SNAPSHOT_GEO -> Instruction.DbReadMapSnapshotGeo
+                Opcode.DB_REPLAY_LEGACY_GROUP_DETECTION -> Instruction.DbReplayLegacyGroupDetection
+                Opcode.GET_DEVICE_HEADING -> Instruction.GetDeviceHeading
+                Opcode.DRAW_MAP -> Instruction.DrawMap
+                Opcode.SET_APP_TIMER -> Instruction.SetAppTimer
                 Opcode.DB_REPLAY_OPERATION -> Instruction.DbReplayOperation
             }
         }
